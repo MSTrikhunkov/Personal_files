@@ -1,0 +1,27 @@
+From 42614f997f94f58b55eed3988bb602fda8296d0c Mon Sep 17 00:00:00 2001
+From: Aleksandr Lazorin <lazorin.a.s@sbertech.ru>
+Date: Wed, 18 Nov 2026 11:40:36 +0000
+Subject: [PATCH] pkg.services.dashboards.models.go
+
+---
+ pkg/services/dashboards/models.go | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/pkg/services/dashboards/models.go b/pkg/services/dashboards/models.go
+index 021a753c..d6b6975b 100644
+--- a/pkg/services/dashboards/models.go
++++ b/pkg/services/dashboards/models.go
+@@ -198,6 +198,10 @@ func (cmd *SaveDashboardCommand) GetDashboardModel() *Dashboard {
+ 
+ // UpdateSlug updates the slug
+ func (d *Dashboard) UpdateSlug() {
++	// https://svace-slo.prod.sbt/r/01a17dac-506e-7d57-9768-0380fabb4aee
++	if d.Data == nil {
++		return
++	}
+ 	title := d.Data.Get("title").MustString()
+ 	d.Slug = slugify.Slugify(title)
+ }
+-- 
+2.47.3
+

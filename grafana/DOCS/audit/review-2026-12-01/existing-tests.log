@@ -1,0 +1,5 @@
+ok  	github.com/grafana/grafana/pkg/middleware	1.924s
+ok  	github.com/grafana/grafana/pkg/services/ldap	1.784s
+ok  	github.com/grafana/grafana/pkg/services/librarypanels	1.970s
+ok  	github.com/grafana/grafana/pkg/tsdb/influxdb/influxql/converter	1.672s
+ok  	github.com/grafana/grafana/pkg/util/converter	1.756s

@@ -1,0 +1,1182 @@
+[
+  {
+    "command": [
+      "patch",
+      "--batch",
+      "--fuzz=0",
+      "-p1",
+      "-i",
+      "/Users/bixenonoff/WORK/GRAFANA_PRJ/PATCH/1000-enable-package-patches-in-spec.patch.new"
+    ],
+    "returncode": 0,
+    "output": "patching file grafana.spec\n"
+  },
+  {
+    "command": [
+      "tar",
+      "-xf",
+      "/Users/bixenonoff/WORK/GRAFANA_PRJ/SOURCES/grafana-10.2.6.tar.gz"
+    ],
+    "returncode": 0,
+    "output": ""
+  },
+  {
+    "command": [
+      "tar",
+      "-xf",
+      "/Users/bixenonoff/WORK/GRAFANA_PRJ/SOURCES/grafana-vendor-10.2.6-23.tar.xz"
+    ],
+    "returncode": 0,
+    "output": ""
+  },
+  {
+    "command": [
+      "tar",
+      "-xf",
+      "/Users/bixenonoff/WORK/GRAFANA_PRJ/SOURCES/grafana-webpack-10.2.6-23.tar.gz"
+    ],
+    "returncode": 0,
+    "output": ""
+  },
+  {
+    "command": [
+      "patch",
+      "--batch",
+      "--fuzz=0",
+      "-p1",
+      "-i",
+      "/Users/bixenonoff/WORK/GRAFANA_PRJ/SOURCES/0001-update-grafana-cli-script-with-distro-specific-paths.patch"
+    ],
+    "returncode": 0,
+    "output": "patching file 'packaging/wrappers/grafana-cli'\n"
+  },
+  {
+    "command": [
+      "patch",
+      "--batch",
+      "--fuzz=0",
+      "-p1",
+      "-i",
+      "/Users/bixenonoff/WORK/GRAFANA_PRJ/SOURCES/0002-add-manpages.patch"
+    ],
+    "returncode": 0,
+    "output": "patching file 'docs/man/man1/grafana-cli.1'\npatching file 'docs/man/man1/grafana-server.1'\n"
+  },
+  {
+    "command": [
+      "patch",
+      "--batch",
+      "--fuzz=0",
+      "-p1",
+      "-i",
+      "/Users/bixenonoff/WORK/GRAFANA_PRJ/SOURCES/0003-update-default-configuration.patch"
+    ],
+    "returncode": 0,
+    "output": "patching file 'conf/defaults.ini'\npatching file 'conf/sample.ini'\n"
+  },
+  {
+    "command": [
+      "patch",
+      "--batch",
+      "--fuzz=0",
+      "-p1",
+      "-i",
+      "/Users/bixenonoff/WORK/GRAFANA_PRJ/SOURCES/0004-remove-unused-backend-dependencies.patch"
+    ],
+    "returncode": 0,
+    "output": "patching file go.mod\npatching file go.sum\npatching file 'pkg/extensions/main.go'\n"
+  },
+  {
+    "command": [
+      "patch",
+      "--batch",
+      "--fuzz=0",
+      "-p1",
+      "-i",
+      "/Users/bixenonoff/WORK/GRAFANA_PRJ/SOURCES/0005-remove-unused-frontend-crypto.patch"
+    ],
+    "returncode": 0,
+    "output": "patching file package.json\npatching file yarn.lock\n"
+  },
+  {
+    "command": [
+      "patch",
+      "--batch",
+      "--fuzz=0",
+      "-p1",
+      "-i",
+      "/Users/bixenonoff/WORK/GRAFANA_PRJ/SOURCES/0006-skip-marketplace-plugin-install-test.patch"
+    ],
+    "returncode": 0,
+    "output": "patching file 'pkg/tests/api/plugins/api_plugins_test.go'\n"
+  },
+  {
+    "command": [
+      "patch",
+      "--batch",
+      "--fuzz=0",
+      "-p1",
+      "-i",
+      "/Users/bixenonoff/WORK/GRAFANA_PRJ/SOURCES/0007-redact-weak-ciphers.patch"
+    ],
+    "returncode": 0,
+    "output": "patching file 'pkg/api/http_server.go'\n"
+  },
+  {
+    "command": [
+      "patch",
+      "--batch",
+      "--fuzz=0",
+      "-p1",
+      "-i",
+      "/Users/bixenonoff/WORK/GRAFANA_PRJ/SOURCES/0008-replace-faulty-slices-sort.patch"
+    ],
+    "returncode": 0,
+    "output": "patching file 'pkg/services/sqlstore/migrator/dialect.go'\n"
+  },
+  {
+    "command": [
+      "patch",
+      "--batch",
+      "--fuzz=0",
+      "-p1",
+      "-i",
+      "/Users/bixenonoff/WORK/GRAFANA_PRJ/SOURCES/0009-update-wrappers-and-systemd-with-distro-paths.patch"
+    ],
+    "returncode": 0,
+    "output": "patching file 'packaging/rpm/systemd/grafana-server.service'\npatching file 'packaging/wrappers/grafana'\npatching file 'packaging/wrappers/grafana-server'\n"
+  },
+  {
+    "command": [
+      "patch",
+      "--batch",
+      "--fuzz=0",
+      "-p1",
+      "-i",
+      "/Users/bixenonoff/WORK/GRAFANA_PRJ/SOURCES/0010-remove-bcrypt-references.patch"
+    ],
+    "returncode": 0,
+    "output": "patching file 'pkg/services/extsvcauth/oauthserver/oasimpl/service.go'\n"
+  },
+  {
+    "command": [
+      "patch",
+      "--batch",
+      "--fuzz=0",
+      "-p1",
+      "-i",
+      "/Users/bixenonoff/WORK/GRAFANA_PRJ/SOURCES/0011-fix-dompurify-CVE.patch"
+    ],
+    "returncode": 0,
+    "output": "patching file package.json\npatching file 'packages/grafana-data/package.json'\npatching file yarn.lock\n"
+  },
+  {
+    "command": [
+      "patch",
+      "--batch",
+      "--fuzz=0",
+      "-p1",
+      "-i",
+      "/Users/bixenonoff/WORK/GRAFANA_PRJ/SOURCES/0012-fix-jwt-CVE.patch"
+    ],
+    "returncode": 0,
+    "output": "patching file go.mod\npatching file go.sum\n"
+  },
+  {
+    "command": [
+      "patch",
+      "--batch",
+      "--fuzz=0",
+      "-p1",
+      "-i",
+      "/Users/bixenonoff/WORK/GRAFANA_PRJ/SOURCES/0013-fix-CVE-2025-4123.patch"
+    ],
+    "returncode": 0,
+    "output": "patching file 'conf/defaults.ini'\npatching file 'conf/sample.ini'\n"
+  },
+  {
+    "command": [
+      "patch",
+      "--batch",
+      "--fuzz=0",
+      "-p1",
+      "-i",
+      "/Users/bixenonoff/WORK/GRAFANA_PRJ/SOURCES/0014-Fix-CVE-2026-21721.patch"
+    ],
+    "returncode": 0,
+    "output": "patching file 'pkg/api/api.go'\n"
+  },
+  {
+    "command": [
+      "patch",
+      "--batch",
+      "--fuzz=0",
+      "-p1",
+      "-i",
+      "/Users/bixenonoff/WORK/GRAFANA_PRJ/SOURCES/0015-Fix-CVE-2026-27877.patch"
+    ],
+    "returncode": 0,
+    "output": "patching file 'pkg/api/frontendsettings.go'\npatching file 'pkg/services/store/kind/dashboard/dashboard.go'\npatching file 'pkg/services/store/kind/dashboard/ds_lookup.go'\n"
+  },
+  {
+    "command": [
+      "patch",
+      "--batch",
+      "--fuzz=0",
+      "-p1",
+      "-i",
+      "/Users/bixenonoff/WORK/GRAFANA_PRJ/SOURCES/0016-fix-x-net-CVE.patch"
+    ],
+    "returncode": 0,
+    "output": "patching file '.bingo/wire.mod'\npatching file '.bingo/wire.sum'\npatching file go.mod\npatching file go.sum\n"
+  },
+  {
+    "command": [
+      "patch",
+      "--batch",
+      "--fuzz=0",
+      "-p1",
+      "-i",
+      "/Users/bixenonoff/WORK/GRAFANA_PRJ/SOURCES/0017-fix-CVE-2026-42127.patch"
+    ],
+    "returncode": 0,
+    "output": "patching file 'pkg/services/publicdashboards/api/api.go'\npatching file 'pkg/services/publicdashboards/api/query.go'\npatching file 'pkg/services/publicdashboards/api/query_test.go'\npatching file 'pkg/web/binding.go'\npatching file 'pkg/web/binding_test.go'\n"
+  },
+  {
+    "command": [
+      "patch",
+      "--batch",
+      "--fuzz=0",
+      "-p1",
+      "-i",
+      "/Users/bixenonoff/WORK/GRAFANA_PRJ/SOURCES/0018-fix-CVE-2026-33376.patch"
+    ],
+    "returncode": 0,
+    "output": "patching file 'pkg/services/authn/clients/proxy.go'\n"
+  },
+  {
+    "command": [
+      "patch",
+      "--batch",
+      "--fuzz=0",
+      "-p1",
+      "-i",
+      "/Users/bixenonoff/WORK/GRAFANA_PRJ/SOURCES/0019-fix-CVE-2026-33377.patch"
+    ],
+    "returncode": 0,
+    "output": "patching file 'pkg/services/dashboards/service/dashboard_service.go'\n"
+  },
+  {
+    "command": [
+      "patch",
+      "--batch",
+      "--fuzz=0",
+      "-p1",
+      "-i",
+      "/Users/bixenonoff/WORK/GRAFANA_PRJ/SOURCES/0020-fix-CVE-2026-8609.patch"
+    ],
+    "returncode": 0,
+    "output": "patching file 'pkg/services/authn/authnimpl/service.go'\n"
+  },
+  {
+    "command": [
+      "patch",
+      "--batch",
+      "--fuzz=0",
+      "-p1",
+      "-i",
+      "/Users/bixenonoff/WORK/GRAFANA_PRJ/SOURCES/0021-fix-CVE-2026-33382.patch"
+    ],
+    "returncode": 0,
+    "output": "patching file 'pkg/api/login.go'\npatching file 'pkg/api/org_invite.go'\npatching file 'pkg/api/password.go'\npatching file 'pkg/api/signup.go'\n"
+  },
+  {
+    "command": [
+      "patch",
+      "--batch",
+      "--fuzz=0",
+      "-p1",
+      "-i",
+      "/Users/bixenonoff/WORK/GRAFANA_PRJ/PATCH/1001-add-optional-mTLS-for-HTTPS-and-HTTP-2.patch.new"
+    ],
+    "returncode": 0,
+    "output": "patching file 'conf/defaults.ini'\npatching file 'pkg/api/http_server.go'\npatching file 'pkg/api/http_server_mtls.go'\npatching file 'pkg/api/http_server_mtls_test.go'\npatching file 'pkg/api/http_server_test.go'\npatching file 'pkg/setting/setting.go'\npatching file 'pkg/setting/setting_mtls_test.go'\n"
+  },
+  {
+    "command": [
+      "patch",
+      "--batch",
+      "--fuzz=0",
+      "-p1",
+      "-i",
+      "/Users/bixenonoff/WORK/GRAFANA_PRJ/PATCH/1002-fix-go-mod-x-net-v0.61.0.patch.new"
+    ],
+    "returncode": 0,
+    "output": "patching file go.mod\npatching file go.sum\n"
+  },
+  {
+    "command": [
+      "patch",
+      "--batch",
+      "--fuzz=0",
+      "-p1",
+      "-i",
+      "/Users/bixenonoff/WORK/GRAFANA_PRJ/PATCH/1003-fix-CVE-2026-17183.patch.new"
+    ],
+    "returncode": 0,
+    "output": "patching file 'pkg/services/ngalert/accesscontrol/rules.go'\npatching file 'pkg/services/ngalert/accesscontrol/rules_test.go'\n"
+  },
+  {
+    "command": [
+      "patch",
+      "--batch",
+      "--fuzz=0",
+      "-p1",
+      "-i",
+      "/Users/bixenonoff/WORK/GRAFANA_PRJ/PATCH/1004-fix-CVE-2025-3415.patch.new"
+    ],
+    "returncode": 0,
+    "output": "patching file 'pkg/services/ngalert/notifier/channels_config/available_channels.go'\npatching file 'pkg/services/ngalert/notifier/alertmanager.go'\npatching file 'pkg/services/ngalert/notifier/receivers.go'\n"
+  },
+  {
+    "command": [
+      "patch",
+      "--batch",
+      "--fuzz=0",
+      "-p1",
+      "-i",
+      "/Users/bixenonoff/WORK/GRAFANA_PRJ/PATCH/1005-fix-CVE-2026-106472.patch.new"
+    ],
+    "returncode": 0,
+    "output": "patching file 'pkg/tsdb/prometheus/resource/allowlist.go'\npatching file 'pkg/tsdb/prometheus/resource/allowlist_test.go'\npatching file 'pkg/tsdb/prometheus/resource/resource.go'\n"
+  },
+  {
+    "command": [
+      "patch",
+      "--batch",
+      "--fuzz=0",
+      "-p1",
+      "-i",
+      "/Users/bixenonoff/WORK/GRAFANA_PRJ/PATCH/1006-fix-CVE-2026-106475.patch.new"
+    ],
+    "returncode": 0,
+    "output": "patching file 'pkg/tsdb/elasticsearch/elasticsearch.go'\n"
+  },
+  {
+    "command": [
+      "patch",
+      "--batch",
+      "--fuzz=0",
+      "-p1",
+      "-i",
+      "/Users/bixenonoff/WORK/GRAFANA_PRJ/PATCH/1007-fix-CVE-2026-107365.patch.new"
+    ],
+    "returncode": 0,
+    "output": "patching file 'pkg/tsdb/cloud-monitoring/resource_handler.go'\npatching file 'pkg/tsdb/cloud-monitoring/resource_handler_test.go'\n"
+  },
+  {
+    "command": [
+      "patch",
+      "--batch",
+      "--fuzz=0",
+      "-p1",
+      "-i",
+      "/Users/bixenonoff/WORK/GRAFANA_PRJ/PATCH/1008-fix-CVE-2024-10452.patch.new"
+    ],
+    "returncode": 0,
+    "output": "patching file 'pkg/api/org_invite.go'\n"
+  },
+  {
+    "command": [
+      "patch",
+      "--batch",
+      "--fuzz=0",
+      "-p1",
+      "-i",
+      "/Users/bixenonoff/WORK/GRAFANA_PRJ/PATCH/1009-fix-CVE-2025-1088.patch.new"
+    ],
+    "returncode": 0,
+    "output": "patching file 'public/app/features/dashboard-scene/serialization/transformSaveModelToScene.ts'\npatching file 'public/app/features/dashboard/dashgrid/DashboardGrid.tsx'\n"
+  },
+  {
+    "command": [
+      "patch",
+      "--batch",
+      "--fuzz=0",
+      "-p1",
+      "-i",
+      "/Users/bixenonoff/WORK/GRAFANA_PRJ/PATCH/1010-fix-CVE-2026-21720.patch.new"
+    ],
+    "returncode": 0,
+    "output": "patching file 'pkg/api/api.go'\npatching file 'pkg/api/avatar/avatar.go'\npatching file 'pkg/api/avatar/avatar_test.go'\n"
+  },
+  {
+    "command": [
+      "patch",
+      "--batch",
+      "--fuzz=0",
+      "-p1",
+      "-i",
+      "/Users/bixenonoff/WORK/GRAFANA_PRJ/PATCH/1011-fix-CVE-2025-3454.patch.new"
+    ],
+    "returncode": 0,
+    "output": "patching file 'pkg/api/pluginproxy/ds_proxy_test.go'\npatching file 'pkg/api/pluginproxy/ds_proxy.go'\n"
+  },
+  {
+    "command": [
+      "patch",
+      "--batch",
+      "--fuzz=0",
+      "-p1",
+      "-i",
+      "/Users/bixenonoff/WORK/GRAFANA_PRJ/PATCH/1012-fix-CVE-2025-6023.patch.new"
+    ],
+    "returncode": 0,
+    "output": "patching file 'pkg/api/static/static.go'\n"
+  },
+  {
+    "command": [
+      "patch",
+      "--batch",
+      "--fuzz=0",
+      "-p1",
+      "-i",
+      "/Users/bixenonoff/WORK/GRAFANA_PRJ/PATCH/1013-fix-CVE-2026-10601-42129.patch.new"
+    ],
+    "returncode": 0,
+    "output": "patching file 'pkg/tsdb/loki/loki.go'\npatching file 'pkg/tsdb/tempo/trace.go'\npatching file 'pkg/tsdb/tempo/trace_test.go'\n"
+  },
+  {
+    "command": [
+      "patch",
+      "--batch",
+      "--fuzz=0",
+      "-p1",
+      "-i",
+      "/Users/bixenonoff/WORK/GRAFANA_PRJ/PATCH/1014-fix-CVE-2026-14199.patch.new"
+    ],
+    "returncode": 0,
+    "output": "patching file 'pkg/services/authn/clients/proxy.go'\npatching file 'pkg/services/authn/clients/proxy_test.go'\n"
+  },
+  {
+    "command": [
+      "patch",
+      "--batch",
+      "--fuzz=0",
+      "-p1",
+      "-i",
+      "/Users/bixenonoff/WORK/GRAFANA_PRJ/PATCH/1015-fix-CVE-2026-21722.patch.new"
+    ],
+    "returncode": 0,
+    "output": "patching file 'pkg/services/publicdashboards/service/query.go'\n"
+  },
+  {
+    "command": [
+      "patch",
+      "--batch",
+      "--fuzz=0",
+      "-p1",
+      "-i",
+      "/Users/bixenonoff/WORK/GRAFANA_PRJ/PATCH/1016-fix-CVE-2026-21727.patch.new"
+    ],
+    "returncode": 0,
+    "output": "patching file 'pkg/services/correlations/database.go'\n"
+  },
+  {
+    "command": [
+      "patch",
+      "--batch",
+      "--fuzz=0",
+      "-p1",
+      "-i",
+      "/Users/bixenonoff/WORK/GRAFANA_PRJ/PATCH/1017-fix-CVE-2026-28376.patch.new"
+    ],
+    "returncode": 0,
+    "output": "patching file 'pkg/services/live/pushhttp/push.go'\n"
+  },
+  {
+    "command": [
+      "patch",
+      "--batch",
+      "--fuzz=0",
+      "-p1",
+      "-i",
+      "/Users/bixenonoff/WORK/GRAFANA_PRJ/PATCH/1018-fix-CVE-2026-28379.patch.new"
+    ],
+    "returncode": 0,
+    "output": "patching file 'pkg/services/live/managedstream/runner.go'\n"
+  },
+  {
+    "command": [
+      "patch",
+      "--batch",
+      "--fuzz=0",
+      "-p1",
+      "-i",
+      "/Users/bixenonoff/WORK/GRAFANA_PRJ/PATCH/1019-fix-CVE-2026-28383.patch.new"
+    ],
+    "returncode": 0,
+    "output": "patching file 'pkg/api/plugin_resource.go'\npatching file 'pkg/api/plugin_resource_test.go'\n"
+  },
+  {
+    "command": [
+      "patch",
+      "--batch",
+      "--fuzz=0",
+      "-p1",
+      "-i",
+      "/Users/bixenonoff/WORK/GRAFANA_PRJ/PATCH/1020-fix-CVE-2026-33378.patch.new"
+    ],
+    "returncode": 0,
+    "output": "patching file 'pkg/tsdb/grafana-postgresql-datasource/macros.go'\npatching file 'pkg/tsdb/mssql/macros.go'\npatching file 'pkg/tsdb/mysql/macros.go'\npatching file 'pkg/tsdb/sqleng/resample.go'\npatching file 'pkg/tsdb/sqleng/sql_engine.go'\n"
+  },
+  {
+    "command": [
+      "patch",
+      "--batch",
+      "--fuzz=0",
+      "-p1",
+      "-i",
+      "/Users/bixenonoff/WORK/GRAFANA_PRJ/PATCH/1021-fix-CVE-2026-33381.patch.new"
+    ],
+    "returncode": 0,
+    "output": "patching file 'pkg/services/accesscontrol/resourcepermissions/service.go'\n"
+  },
+  {
+    "command": [
+      "patch",
+      "--batch",
+      "--fuzz=0",
+      "-p1",
+      "-i",
+      "/Users/bixenonoff/WORK/GRAFANA_PRJ/PATCH/1022-update-golang-x-text-0.41.0.patch.new"
+    ],
+    "returncode": 0,
+    "output": "patching file go.mod\npatching file go.sum\n"
+  },
+  {
+    "command": [
+      "patch",
+      "--batch",
+      "--fuzz=0",
+      "-p1",
+      "-i",
+      "/Users/bixenonoff/WORK/GRAFANA_PRJ/PATCH/1023-update-cloudflare-circl-1.6.3.patch.new"
+    ],
+    "returncode": 0,
+    "output": "patching file go.mod\npatching file go.sum\n"
+  },
+  {
+    "command": [
+      "patch",
+      "--batch",
+      "--fuzz=0",
+      "-p1",
+      "-i",
+      "/Users/bixenonoff/WORK/GRAFANA_PRJ/PATCH/1024-update-goxmldsig-1.6.1.patch.new"
+    ],
+    "returncode": 0,
+    "output": "patching file go.mod\npatching file go.sum\n"
+  },
+  {
+    "command": [
+      "patch",
+      "--batch",
+      "--fuzz=0",
+      "-p1",
+      "-i",
+      "/Users/bixenonoff/WORK/GRAFANA_PRJ/PATCH/1025-update-x-crypto-0.59.0-go-github-v73.patch.new"
+    ],
+    "returncode": 0,
+    "output": "patching file go.mod\npatching file go.sum\npatching file 'pkg/build/git/git.go'\npatching file 'pkg/build/git/git_checks_test.go'\npatching file 'pkg/build/git/git_issues_test.go'\n"
+  },
+  {
+    "command": [
+      "patch",
+      "--batch",
+      "--fuzz=0",
+      "-p1",
+      "-i",
+      "/Users/bixenonoff/WORK/GRAFANA_PRJ/PATCH/1026-update-go-jose-v4.1.9.patch.new"
+    ],
+    "returncode": 0,
+    "output": "patching file 'pkg/extensions/main.go'\npatching file 'pkg/login/social/connectors/azuread_oauth.go'\npatching file 'pkg/login/social/connectors/azuread_oauth_test.go'\npatching file 'pkg/login/social/connectors/google_oauth_test.go'\npatching file 'pkg/login/social/connectors/okta_oauth.go'\npatching file 'pkg/services/auth/id.go'\npatching file 'pkg/services/auth/idimpl/service.go'\npatching file 'pkg/services/auth/idimpl/signer.go'\npatching file 'pkg/services/auth/jwt/auth.go'\npatching file 'pkg/services/auth/jwt/auth_test.go'\npatching file 'pkg/services/auth/jwt/key_sets.go'\npatching file 'pkg/services/auth/jwt/rsa_keys_test.go'\npatching file 'pkg/services/auth/jwt/signing_test.go'\npatching file 'pkg/services/auth/jwt/validation.go'\npatching file 'pkg/services/authn/authnimpl/sync/oauth_token_sync.go'\npatching file 'pkg/services/authn/clients/ext_jwt.go'\npatching file 'pkg/services/authn/clients/ext_jwt_test.go'\npatching file 'pkg/services/extsvcauth/oauthserver/oasimpl/service.go'\npatching file 'pkg/services/extsvcauth/oauthserver/store/database_test.go'\npatching file 'pkg/services/signingkeys/signingkeys.go'\npatching file 'pkg/services/signingkeys/signingkeysimpl/service.go'\npatching file 'pkg/services/signingkeys/signingkeysimpl/service_test.go'\npatching file 'pkg/services/signingkeys/signingkeystest/fake.go'\npatching file 'pkg/services/signingkeys/signingkeystore/fake.go'\npatching file 'pkg/services/signingkeys/signingkeystore/store.go'\npatching file 'pkg/services/store/entity/server/service.go'\npatching file go.mod\npatching file go.sum\n"
+  },
+  {
+    "command": [
+      "patch",
+      "--batch",
+      "--fuzz=0",
+      "-p1",
+      "-i",
+      "/Users/bixenonoff/WORK/GRAFANA_PRJ/PATCH/1027-update-go-deps-vendor.patch.new"
+    ],
+    "returncode": 0,
+    "output": "patching file go.mod\npatching file go.sum\n"
+  },
+  {
+    "command": [
+      "patch",
+      "--batch",
+      "--fuzz=0",
+      "-p1",
+      "-i",
+      "/Users/bixenonoff/WORK/GRAFANA_PRJ/PATCH/1028-fix-CVE-2026-79656.patch.new"
+    ],
+    "returncode": 0,
+    "output": "patching file 'pkg/login/social/connectors/generic_oauth.go'\npatching file 'pkg/login/social/connectors/gitlab_oauth.go'\npatching file 'pkg/login/social/connectors/google_oauth.go'\npatching file 'pkg/login/social/connectors/social_base.go'\n"
+  },
+  {
+    "command": [
+      "patch",
+      "--batch",
+      "--fuzz=0",
+      "-p1",
+      "-i",
+      "/Users/bixenonoff/WORK/GRAFANA_PRJ/PATCH/1029-fix-CVE-2026-93294.patch.new"
+    ],
+    "returncode": 0,
+    "output": "patching file 'pkg/tsdb/azuremonitor/resource_allowlist.go'\npatching file 'pkg/tsdb/azuremonitor/azuremonitor-resource-handler.go'\n"
+  },
+  {
+    "command": [
+      "patch",
+      "--batch",
+      "--fuzz=0",
+      "-p1",
+      "-i",
+      "/Users/bixenonoff/WORK/GRAFANA_PRJ/PATCH/1030-fix-CVE-2026-88858.patch.new"
+    ],
+    "returncode": 0,
+    "output": "patching file 'pkg/expr/mathexp/parse/node.go'\npatching file 'pkg/expr/mathexp/parse/parse.go'\n"
+  },
+  {
+    "command": [
+      "patch",
+      "--batch",
+      "--fuzz=0",
+      "-p1",
+      "-i",
+      "/Users/bixenonoff/WORK/GRAFANA_PRJ/PATCH/1031-fix-CVE-2026-88967.patch.new"
+    ],
+    "returncode": 0,
+    "output": "patching file 'pkg/tsdb/azuremonitor/httpclient.go'\n"
+  },
+  {
+    "command": [
+      "patch",
+      "--batch",
+      "--fuzz=0",
+      "-p1",
+      "-i",
+      "/Users/bixenonoff/WORK/GRAFANA_PRJ/PATCH/1032-fix-CVE-2026-28380.patch.new"
+    ],
+    "returncode": 0,
+    "output": "patching file 'pkg/api/dashboard_snapshot.go'\n"
+  },
+  {
+    "command": [
+      "patch",
+      "--batch",
+      "--fuzz=0",
+      "-p1",
+      "-i",
+      "/Users/bixenonoff/WORK/GRAFANA_PRJ/PATCH/1033-fix-CVE-2026-28374.patch.new"
+    ],
+    "returncode": 0,
+    "output": "patching file 'pkg/api/accesscontrol.go'\n"
+  },
+  {
+    "command": [
+      "patch",
+      "--batch",
+      "--fuzz=0",
+      "-p1",
+      "-i",
+      "/Users/bixenonoff/WORK/GRAFANA_PRJ/PATCH/1034-fix-CVE-2026-82014.patch.new"
+    ],
+    "returncode": 0,
+    "output": "patching file 'pkg/api/preferences.go'\npatching file 'pkg/api/preferences_test.go'\npatching file 'pkg/services/preference/model.go'\npatching file 'pkg/services/preference/preftest/fake.go'\n"
+  },
+  {
+    "command": [
+      "patch",
+      "--batch",
+      "--fuzz=0",
+      "-p1",
+      "-i",
+      "/Users/bixenonoff/WORK/GRAFANA_PRJ/PATCH/1035-fix-CVE-2026-102589.patch.new"
+    ],
+    "returncode": 0,
+    "output": "patching file 'pkg/services/rendering/rendering.go'\n"
+  },
+  {
+    "command": [
+      "patch",
+      "--batch",
+      "--fuzz=0",
+      "-p1",
+      "-i",
+      "/Users/bixenonoff/WORK/GRAFANA_PRJ/PATCH/1036-fix-CVE-2026-9703.patch.new"
+    ],
+    "returncode": 0,
+    "output": "patching file 'pkg/api/pluginproxy/ds_proxy.go'\npatching file 'public/app/plugins/datasource/loki/plugin.json'\n"
+  },
+  {
+    "command": [
+      "patch",
+      "--batch",
+      "--fuzz=0",
+      "-p1",
+      "-i",
+      "/Users/bixenonoff/WORK/GRAFANA_PRJ/PATCH/1037-fix-CVE-2024-11741.patch.new"
+    ],
+    "returncode": 0,
+    "output": "patching file 'pkg/services/ngalert/api/tooling/definitions/contact_points.go'\npatching file 'pkg/services/ngalert/notifier/alertmanager.go'\npatching file 'pkg/services/ngalert/notifier/channels_config/available_channels.go'\n"
+  },
+  {
+    "command": [
+      "patch",
+      "--batch",
+      "--fuzz=0",
+      "-p1",
+      "-i",
+      "/Users/bixenonoff/WORK/GRAFANA_PRJ/PATCH/1038-vendor-patch-removed-backend-crypto.patch.new"
+    ],
+    "returncode": 0,
+    "output": "patching file 'vendor/github.com/prometheus/exporter-toolkit/web/handler.go'\npatching file 'vendor/github.com/prometheus/exporter-toolkit/web/tls_config.go'\npatching file 'vendor/github.com/ProtonMail/go-crypto/openpgp/internal/algorithm/cipher.go'\npatching file 'vendor/github.com/ProtonMail/go-crypto/openpgp/s2k/s2k.go'\npatching file 'vendor/github.com/ProtonMail/go-crypto/openpgp/packet/symmetrically_encrypted_aead.go'\npatching file 'vendor/github.com/ProtonMail/go-crypto/openpgp/read.go'\npatching file 'vendor/github.com/google/s2a-go/internal/record/internal/aeadcrypter/chachapoly.go'\npatching file 'vendor/github.com/google/s2a-go/internal/record/internal/halfconn/halfconn.go'\npatching file 'vendor/github.com/google/s2a-go/internal/record/internal/halfconn/expander.go'\npatching file 'vendor/github.com/Masterminds/sprig/v3/crypto.go'\npatching file 'vendor/github.com/microsoft/go-mssqldb/integratedauth/ntlm/ntlm.go'\npatching file 'vendor/github.com/Azure/azure-sdk-for-go/sdk/azidentity/client_certificate_credential.go'\npatching file 'vendor/github.com/Azure/go-autorest/autorest/adal/persist.go'\npatching file 'vendor/github.com/Azure/go-ntlmssp/nlmp.go'\npatching file 'vendor/github.com/ory/fosite/hash_bcrypt.go'\npatching file 'vendor/filippo.io/age/internal/stream/stream.go'\npatching file 'vendor/filippo.io/age/primitives.go'\npatching file 'vendor/filippo.io/age/scrypt.go'\npatching file 'vendor/filippo.io/age/x25519.go'\npatching file 'vendor/gopkg.in/square/go-jose.v2/asymmetric.go'\npatching file 'vendor/gopkg.in/square/go-jose.v2/jwk.go'\npatching file 'vendor/gopkg.in/square/go-jose.v2/signing.go'\npatching file 'vendor/k8s.io/apiserver/pkg/storage/value/encrypt/envelope/envelope.go'\npatching file 'vendor/k8s.io/apiserver/pkg/storage/value/encrypt/aes/aes_extended_nonce.go'\npatching file 'vendor/k8s.io/apiserver/pkg/storage/value/encrypt/envelope/kmsv2/envelope.go'\npatching file 'vendor/k8s.io/apiserver/pkg/storage/value/encrypt/secretbox/secretbox.go'\npatching file 'vendor/k8s.io/apiserver/pkg/server/config.go'\n"
+  },
+  {
+    "command": [
+      "patch",
+      "--dry-run",
+      "--batch",
+      "--fuzz=0",
+      "-p1",
+      "-i",
+      "/Users/bixenonoff/WORK/GRAFANA_PRJ/SOURCES/1003-vendor-skip-goldenfiles-tests.patch"
+    ],
+    "returncode": 0,
+    "output": "patching file 'vendor/github.com/grafana/grafana-plugin-sdk-go/experimental/golden_response_checker.go'\n"
+  },
+  {
+    "command": [
+      "patch",
+      "--batch",
+      "--fuzz=0",
+      "-p1",
+      "-i",
+      "/Users/bixenonoff/WORK/GRAFANA_PRJ/PATCH/1039-fix-CVE-2026-21723-template-limit.patch.new"
+    ],
+    "returncode": 0,
+    "output": "patching file 'vendor/github.com/grafana/alerting/notify/templates.go'\npatching file 'vendor/github.com/grafana/alerting/utils/limited_writer.go'\npatching file 'vendor/modules.txt'\n"
+  },
+  {
+    "command": [
+      "patch",
+      "--batch",
+      "--fuzz=0",
+      "-p1",
+      "-i",
+      "/Users/bixenonoff/WORK/GRAFANA_PRJ/PATCH/1040-vendor-fix-CVE-2024-8986-sdk-build-info.patch.new"
+    ],
+    "returncode": 0,
+    "output": "patching file 'vendor/github.com/grafana/grafana-plugin-sdk-go/build/common.go'\npatching file 'vendor/github.com/grafana/grafana-plugin-sdk-go/build/info.go'\n"
+  },
+  {
+    "command": [
+      "patch",
+      "--batch",
+      "--fuzz=0",
+      "-p1",
+      "-i",
+      "/Users/bixenonoff/WORK/GRAFANA_PRJ/PATCH/2000.SAST-pkg.api.login.go.patch.new"
+    ],
+    "returncode": 0,
+    "output": "patching file 'pkg/api/login.go'\n"
+  },
+  {
+    "command": [
+      "patch",
+      "--batch",
+      "--fuzz=0",
+      "-p1",
+      "-i",
+      "/Users/bixenonoff/WORK/GRAFANA_PRJ/PATCH/2001.SAST-pkg.cmd.grafana-cli.commands.conflict_user_command.go.patch.new"
+    ],
+    "returncode": 0,
+    "output": "patching file 'pkg/cmd/grafana-cli/commands/conflict_user_command.go'\n"
+  },
+  {
+    "command": [
+      "patch",
+      "--batch",
+      "--fuzz=0",
+      "-p1",
+      "-i",
+      "/Users/bixenonoff/WORK/GRAFANA_PRJ/PATCH/2002.SAST-pkg.expr.mathexp.reduce.go.patch.new"
+    ],
+    "returncode": 0,
+    "output": "patching file 'pkg/expr/mathexp/reduce.go'\n"
+  },
+  {
+    "command": [
+      "patch",
+      "--batch",
+      "--fuzz=0",
+      "-p1",
+      "-i",
+      "/Users/bixenonoff/WORK/GRAFANA_PRJ/PATCH/2003.SAST-pkg.infra.metrics.service.go.patch.new"
+    ],
+    "returncode": 0,
+    "output": "patching file 'pkg/infra/metrics/service.go'\n"
+  },
+  {
+    "command": [
+      "patch",
+      "--batch",
+      "--fuzz=0",
+      "-p1",
+      "-i",
+      "/Users/bixenonoff/WORK/GRAFANA_PRJ/PATCH/2004.SAST-pkg.middleware.recovery.go.patch.new"
+    ],
+    "returncode": 0,
+    "output": "patching file 'pkg/middleware/recovery.go'\n"
+  },
+  {
+    "command": [
+      "patch",
+      "--batch",
+      "--fuzz=0",
+      "-p1",
+      "-i",
+      "/Users/bixenonoff/WORK/GRAFANA_PRJ/PATCH/2005.SAST-pkg.services.dashboards.models.go.patch.new"
+    ],
+    "returncode": 0,
+    "output": "patching file 'pkg/services/dashboards/models.go'\n"
+  },
+  {
+    "command": [
+      "patch",
+      "--batch",
+      "--fuzz=0",
+      "-p1",
+      "-i",
+      "/Users/bixenonoff/WORK/GRAFANA_PRJ/PATCH/2006.SAST-pkg.services.ldap.settings.go.patch.new"
+    ],
+    "returncode": 0,
+    "output": "patching file 'pkg/services/ldap/settings.go'\n"
+  },
+  {
+    "command": [
+      "patch",
+      "--batch",
+      "--fuzz=0",
+      "-p1",
+      "-i",
+      "/Users/bixenonoff/WORK/GRAFANA_PRJ/PATCH/2007.SAST-pkg.services.ngalert.api.tooling.definitions.alertmanager.go.patch.new"
+    ],
+    "returncode": 0,
+    "output": "patching file 'pkg/services/ngalert/api/tooling/definitions/alertmanager.go'\n"
+  },
+  {
+    "command": [
+      "patch",
+      "--batch",
+      "--fuzz=0",
+      "-p1",
+      "-i",
+      "/Users/bixenonoff/WORK/GRAFANA_PRJ/PATCH/2008.SAST-pkg.tsdb.azuremonitor.azuremonitor.go.patch.new"
+    ],
+    "returncode": 0,
+    "output": "patching file 'pkg/tsdb/azuremonitor/azuremonitor.go'\n"
+  },
+  {
+    "command": [
+      "patch",
+      "--batch",
+      "--fuzz=0",
+      "-p1",
+      "-i",
+      "/Users/bixenonoff/WORK/GRAFANA_PRJ/PATCH/2009.SAST-pkg.tsdb.azuremonitor.loganalytics.azure-log-analytics-datasource.go.patch.new"
+    ],
+    "returncode": 0,
+    "output": "patching file 'pkg/tsdb/azuremonitor/loganalytics/azure-log-analytics-datasource.go'\n"
+  },
+  {
+    "command": [
+      "patch",
+      "--batch",
+      "--fuzz=0",
+      "-p1",
+      "-i",
+      "/Users/bixenonoff/WORK/GRAFANA_PRJ/PATCH/2010.SAST-pkg.tsdb.azuremonitor.metrics.migrations.go.patch.new"
+    ],
+    "returncode": 0,
+    "output": "patching file 'pkg/tsdb/azuremonitor/metrics/migrations.go'\n"
+  },
+  {
+    "command": [
+      "patch",
+      "--batch",
+      "--fuzz=0",
+      "-p1",
+      "-i",
+      "/Users/bixenonoff/WORK/GRAFANA_PRJ/PATCH/2011.SAST-pkg.tsdb.azuremonitor.metrics.url-builder.go.patch.new"
+    ],
+    "returncode": 0,
+    "output": "patching file 'pkg/tsdb/azuremonitor/metrics/url-builder.go'\n"
+  },
+  {
+    "command": [
+      "patch",
+      "--batch",
+      "--fuzz=0",
+      "-p1",
+      "-i",
+      "/Users/bixenonoff/WORK/GRAFANA_PRJ/PATCH/2012.SAST-pkg.tsdb.influxdb.influxql.converter.converter.go.patch.new"
+    ],
+    "returncode": 0,
+    "output": "patching file 'pkg/tsdb/influxdb/influxql/converter/converter.go'\n"
+  },
+  {
+    "command": [
+      "patch",
+      "--batch",
+      "--fuzz=0",
+      "-p1",
+      "-i",
+      "/Users/bixenonoff/WORK/GRAFANA_PRJ/PATCH/1041-fix-jwt-v5-CVE-2025-30204.patch.new"
+    ],
+    "returncode": 0,
+    "output": "patching file 'vendor/github.com/golang-jwt/jwt/v5/parser.go'\npatching file 'vendor/github.com/golang-jwt/jwt/v5/cve_2025_30204_test.go'\n"
+  },
+  {
+    "command": [
+      "patch",
+      "--batch",
+      "--fuzz=0",
+      "-p1",
+      "-i",
+      "/Users/bixenonoff/WORK/GRAFANA_PRJ/PATCH/1042-fix-CVE-2026-17033-alert-source-url.patch.new"
+    ],
+    "returncode": 0,
+    "output": "patching file 'public/app/features/alerting/unified/components/alert-groups/AlertDetails.tsx'\npatching file 'public/app/plugins/panel/alertGroups/AlertGroup.tsx'\n"
+  },
+  {
+    "command": [
+      "patch",
+      "--batch",
+      "--fuzz=0",
+      "-p1",
+      "-i",
+      "/Users/bixenonoff/WORK/GRAFANA_PRJ/PATCH/1043-fix-CVE-2026-128085-otel-attribute-limit.patch.new"
+    ],
+    "returncode": 0,
+    "output": "patching file 'vendor/go.opentelemetry.io/otel/sdk/trace/span.go'\npatching file 'vendor/go.opentelemetry.io/otel/sdk/trace/security_truncate_test.go'\n"
+  },
+  {
+    "command": [
+      "patch",
+      "--batch",
+      "--fuzz=0",
+      "-p1",
+      "-i",
+      "/Users/bixenonoff/WORK/GRAFANA_PRJ/PATCH/1044-fix-CVE-2026-81870-otel-config-log.patch.new"
+    ],
+    "returncode": 0,
+    "output": "patching file 'vendor/go.opentelemetry.io/otel/sdk/trace/provider.go'\n"
+  },
+  {
+    "command": [
+      "patch",
+      "--batch",
+      "--fuzz=0",
+      "-p1",
+      "-i",
+      "/Users/bixenonoff/WORK/GRAFANA_PRJ/PATCH/1045-fix-CVE-2026-128086-otel-lazy-baggage.patch.new"
+    ],
+    "returncode": 0,
+    "output": "patching file 'vendor/go.opentelemetry.io/otel/baggage/baggage.go'\npatching file 'vendor/go.opentelemetry.io/otel/internal/baggage/baggage.go'\npatching file 'vendor/go.opentelemetry.io/otel/baggage/security_regression_test.go'\n"
+  },
+  {
+    "command": [
+      "patch",
+      "--batch",
+      "--fuzz=0",
+      "-p1",
+      "-i",
+      "/Users/bixenonoff/WORK/GRAFANA_PRJ/PATCH/1046-limit-square-go-jose-v2-decompression.patch.new"
+    ],
+    "returncode": 0,
+    "output": "patching file 'vendor/gopkg.in/square/go-jose.v2/encoding.go'\npatching file 'vendor/gopkg.in/square/go-jose.v2/cve_2024_28180_test.go'\n"
+  },
+  {
+    "command": [
+      "patch",
+      "--batch",
+      "--fuzz=0",
+      "-p1",
+      "-i",
+      "/Users/bixenonoff/WORK/GRAFANA_PRJ/PATCH/1048-fix-avatar-request-hash-regression.patch.new"
+    ],
+    "returncode": 0,
+    "output": "patching file 'pkg/api/avatar/avatar.go'\npatching file 'pkg/api/avatar/avatar_request_test.go'\n"
+  },
+  {
+    "command": [
+      "patch",
+      "--batch",
+      "--fuzz=0",
+      "-p1",
+      "-i",
+      "/Users/bixenonoff/WORK/GRAFANA_PRJ/PATCH/1049-fix-CVE-2026-21722-fail-closed-time-range.patch.new"
+    ],
+    "returncode": 0,
+    "output": "patching file 'pkg/services/publicdashboards/service/query.go'\npatching file 'pkg/services/publicdashboards/service/annotations_time_security_test.go'\npatching file 'pkg/services/publicdashboards/service/query_test.go'\n"
+  },
+  {
+    "command": [
+      "patch",
+      "--batch",
+      "--fuzz=0",
+      "-p1",
+      "-i",
+      "/Users/bixenonoff/WORK/GRAFANA_PRJ/PATCH/1050-fix-CVE-2025-12141-protect-retained-secret-destinations.patch.new"
+    ],
+    "returncode": 0,
+    "output": "patching file 'pkg/services/ngalert/notifier/channels_config/protected_fields.go'\npatching file 'pkg/services/ngalert/notifier/crypto.go'\npatching file 'pkg/services/ngalert/provisioning/contactpoints.go'\npatching file 'pkg/services/ngalert/notifier/channels_config/protected_fields_test.go'\n"
+  },
+  {
+    "command": [
+      "patch",
+      "--batch",
+      "--fuzz=0",
+      "-p1",
+      "-i",
+      "/Users/bixenonoff/WORK/GRAFANA_PRJ/PATCH/1051-fix-legacy-DingDing-VictorOps-secret-URLs.patch.new"
+    ],
+    "returncode": 0,
+    "output": "patching file 'pkg/services/ngalert/notifier/crypto.go'\npatching file 'pkg/services/ngalert/notifier/alertmanager_config.go'\npatching file 'pkg/services/ngalert/provisioning/contactpoints.go'\npatching file 'pkg/services/ngalert/notifier/legacy_receiver_urls_test.go'\n"
+  },
+  {
+    "command": [
+      "patch",
+      "--batch",
+      "--fuzz=0",
+      "-p1",
+      "-i",
+      "/Users/bixenonoff/WORK/GRAFANA_PRJ/PATCH/2013.SAST-node-gyp-cmake-external-objects.patch.new"
+    ],
+    "returncode": 0,
+    "output": "patching file '.yarn/unplugged/node-gyp-npm-8.3.0-11e93b166f/node_modules/node-gyp/gyp/pylib/gyp/generator/cmake.py'\npatching file '.yarn/unplugged/node-gyp-npm-8.3.0-11e93b166f/node_modules/node-gyp/test/test-sast-cmake.py'\npatching file '.yarn/unplugged/node-gyp-npm-9.0.0-0eccfca4d1/node_modules/node-gyp/gyp/pylib/gyp/generator/cmake.py'\npatching file '.yarn/unplugged/node-gyp-npm-9.0.0-0eccfca4d1/node_modules/node-gyp/test/test-sast-cmake.py'\n"
+  },
+  {
+    "command": [
+      "patch",
+      "--batch",
+      "--fuzz=0",
+      "-p1",
+      "-i",
+      "/Users/bixenonoff/WORK/GRAFANA_PRJ/PATCH/2014.SAST-vendor-runtime-errors.patch.new"
+    ],
+    "returncode": 0,
+    "output": "patching file 'vendor/github.com/klauspost/cpuid/v2/cpuid.go'\npatching file 'vendor/github.com/cristalhq/jwt/v4/algo_es.go'\npatching file 'vendor/github.com/lib/pq/conn.go'\npatching file 'vendor/github.com/antlr/antlr4/runtime/Go/antlr/v4/parser_atn_simulator.go'\npatching file 'vendor/github.com/jmespath/go-jmespath/lexer.go'\npatching file 'vendor/github.com/Azure/azure-sdk-for-go/sdk/keyvault/internal/challenge_policy.go'\npatching file 'vendor/github.com/go-openapi/analysis/mixin.go'\npatching file 'vendor/github.com/go-openapi/analysis/internal/flatten/replace/replace.go'\npatching file 'vendor/github.com/grafana/gofpdf/spotcolor.go'\npatching file 'vendor/github.com/emicklei/proto/range.go'\npatching file 'vendor/github.com/jmespath/go-jmespath/boundary_sast_test.go'\npatching file 'vendor/github.com/lib/pq/deadline_leak_sast_test.go'\npatching file 'vendor/github.com/cristalhq/jwt/v4/sign_error_sast_test.go'\npatching file 'vendor/github.com/grafana/gofpdf/spotcolor_sast_test.go'\npatching file 'vendor/github.com/go-openapi/analysis/mixin_sast_test.go'\npatching file 'vendor/github.com/go-openapi/analysis/internal/flatten/replace/replace_sast_test.go'\npatching file 'vendor/github.com/klauspost/cpuid/v2/unified_cache_sast_test.go'\npatching file 'vendor/github.com/Azure/azure-sdk-for-go/sdk/keyvault/internal/challenge_sast_test.go'\npatching file 'vendor/github.com/antlr/antlr4/runtime/Go/antlr/v4/tokenname_sast_test.go'\npatching file 'vendor/github.com/emicklei/proto/range_sast_test.go'\npatching file 'vendor/github.com/klauspost/compress/zstd/enc_base.go'\n"
+  },
+  {
+    "command": [
+      "patch",
+      "--batch",
+      "--fuzz=0",
+      "-p1",
+      "-i",
+      "/Users/bixenonoff/WORK/GRAFANA_PRJ/PATCH/2015.SAST-firstparty-runtime-errors.patch.new"
+    ],
+    "returncode": 0,
+    "output": "patching file 'pkg/tsdb/azuremonitor/metrics/azuremonitor-datasource.go'\npatching file 'pkg/api/frontendsettings.go'\npatching file 'pkg/api/login.go'\npatching file 'pkg/tsdb/grafana-testdata-datasource/usa_stats.go'\npatching file 'pkg/services/store/entity/server/service.go'\npatching file 'pkg/api/frontendlogging/grafana_javascript_agent_payload.go'\npatching file 'pkg/tsdb/loki/healthcheck.go'\npatching file 'pkg/services/extsvcauth/registry/service.go'\npatching file 'pkg/tsdb/azuremonitor/metrics/sast_query_model_test.go'\npatching file 'pkg/tsdb/grafana-testdata-datasource/sast_empty_usa_test.go'\npatching file 'pkg/services/store/entity/server/sast_metadata_test.go'\npatching file 'pkg/login/social/connectors/gitlab_oauth.go'\npatching file 'pkg/cmd/grafana-cli/commands/upgrade_all_command.go'\npatching file 'pkg/expr/graph.go'\npatching file 'pkg/tsdb/influxdb/influxql/converter/converter.go'\npatching file 'pkg/services/alerting/conditions/query.go'\npatching file 'pkg/services/alerting/extractor.go'\npatching file 'pkg/api/index.go'\npatching file 'pkg/components/imguploader/webdavuploader.go'\npatching file 'pkg/cmd/grafana-cli/commands/sast_upgrade_test.go'\npatching file 'pkg/expr/sast_nil_request_test.go'\npatching file 'pkg/tsdb/influxdb/influxql/converter/sast_missing_results_test.go'\npatching file 'pkg/services/alerting/conditions/sast_query_params_test.go'\npatching file 'pkg/components/imguploader/sast_webdav_test.go'\npatching file 'pkg/login/social/connectors/gitlab_oauth_test.go'\npatching file 'pkg/login/social/socialimpl/support_bundle.go'\npatching file 'pkg/services/accesscontrol/accesscontrol.go'\npatching file 'pkg/services/accesscontrol/api/api.go'\npatching file 'pkg/services/ngalert/api/api_provisioning.go'\npatching file 'pkg/login/social/socialimpl/sast_healthcheck_test.go'\npatching file 'pkg/services/live/live.go'\npatching file 'pkg/tsdb/influxdb/influxql/buffered/response_parser.go'\npatching file 'pkg/services/serviceaccounts/secretscan/service.go'\npatching file 'pkg/tsdb/cloudwatch/cloudwatch.go'\npatching file 'pkg/tsdb/influxdb/influxql/buffered/sast_invalid_response_test.go'\npatching file 'pkg/infra/log/term/terminal_logger.go'\npatching file 'pkg/api/dashboard.go'\npatching file 'pkg/expr/service.go'\npatching file 'pkg/tsdb/elasticsearch/response_parser.go'\npatching file 'pkg/tsdb/elasticsearch/sast_top_metrics_test.go'\n"
+  },
+  {
+    "command": [
+      "patch",
+      "--batch",
+      "--fuzz=0",
+      "-p1",
+      "-i",
+      "/Users/bixenonoff/WORK/GRAFANA_PRJ/PATCH/2016.SAST-firstparty-validation-and-time-ranges.patch.new"
+    ],
+    "returncode": 0,
+    "output": "patching file 'pkg/api/response/response.go'\npatching file 'pkg/api/response/sast_download_filename_test.go'\npatching file 'pkg/services/ngalert/state/manager.go'\npatching file 'pkg/services/ngalert/state/sast_missing_rule_test.go'\npatching file 'pkg/services/publicdashboards/service/query.go'\npatching file 'pkg/services/publicdashboards/service/query_test.go'\npatching file 'pkg/services/publicdashboards/service/sast_invalid_dashboard_time_test.go'\npatching file 'pkg/tsdb/cloudwatch/response_parser.go'\npatching file 'pkg/tsdb/cloudwatch/sast_unknown_response_test.go'\npatching file 'pkg/tsdb/grafana-testdata-datasource/sims/engine.go'\npatching file 'pkg/tsdb/grafana-testdata-datasource/sims/sast_invalid_state_test.go'\n"
+  },
+  {
+    "command": [
+      "patch",
+      "--batch",
+      "--fuzz=0",
+      "-p1",
+      "-i",
+      "/Users/bixenonoff/WORK/GRAFANA_PRJ/PATCH/2017.SAST-vendor-result-validation.patch.new"
+    ],
+    "returncode": 0,
+    "output": "patching file 'vendor/github.com/apache/arrow/go/v13/arrow/ipc/metadata.go'\npatching file 'vendor/cuelang.org/go/cue/path.go'\npatching file 'vendor/cuelang.org/go/internal/core/convert/go.go'\npatching file 'vendor/cuelang.org/go/cue/types.go'\npatching file 'vendor/cuelang.org/go/internal/internal.go'\npatching file 'vendor/github.com/golang-jwt/jwt/v4/map_claims.go'\npatching file 'vendor/k8s.io/apiserver/pkg/server/routes/openapi.go'\npatching file 'vendor/xorm.io/xorm/statement.go'\npatching file 'vendor/xorm.io/xorm/session_update.go'\npatching file 'vendor/github.com/blugelabs/bluge/index/writer.go'\npatching file 'vendor/k8s.io/apiserver/pkg/server/genericapiserver.go'\npatching file 'vendor/cuelang.org/go/internal/core/convert/go.go'\n"
+  },
+  {
+    "command": [
+      "patch",
+      "--batch",
+      "--fuzz=0",
+      "-p1",
+      "-i",
+      "/Users/bixenonoff/WORK/GRAFANA_PRJ/PATCH/2019.SAST-remove-redundant-error-checks.patch.new"
+    ],
+    "returncode": 0,
+    "output": "patching file 'pkg/api/http_server.go'\npatching file 'pkg/services/ldap/settings.go'\npatching file 'pkg/services/librarypanels/librarypanels.go'\npatching file 'pkg/services/ngalert/migration/store/database.go'\npatching file 'pkg/services/pluginsintegration/angularinspector/angularinspector.go'\npatching file 'pkg/tsdb/azuremonitor/loganalytics/azure-log-analytics-datasource.go'\npatching file 'pkg/tsdb/influxdb/influxql/converter/converter.go'\npatching file 'pkg/util/converter/prom.go'\n"
+  },
+  {
+    "command": [
+      "patch",
+      "--batch",
+      "--fuzz=0",
+      "-p1",
+      "-i",
+      "/Users/bixenonoff/WORK/GRAFANA_PRJ/PATCH/1052-fix-GO-2026-6278-websocket-mask.patch.new"
+    ],
+    "returncode": 0,
+    "output": "patching file 'vendor/github.com/gorilla/websocket/conn.go'\n"
+  },
+  {
+    "command": [
+      "patch",
+      "--batch",
+      "--fuzz=0",
+      "-p1",
+      "-i",
+      "/Users/bixenonoff/WORK/GRAFANA_PRJ/PATCH/2020.SAST-prometheus-wal-decode-error.patch.new"
+    ],
+    "returncode": 0,
+    "output": "patching file 'vendor/github.com/prometheus/prometheus/tsdb/wal.go'\n"
+  },
+  {
+    "command": [
+      "patch",
+      "--batch",
+      "--fuzz=0",
+      "-p1",
+      "-i",
+      "/Users/bixenonoff/WORK/GRAFANA_PRJ/PATCH/1053-fix-CVE-review-followup.patch.new"
+    ],
+    "returncode": 0,
+    "output": "patching file 'pkg/services/ngalert/notifier/channels_config/protected_fields.go'\npatching file 'pkg/services/ngalert/notifier/crypto.go'\npatching file 'pkg/services/ngalert/provisioning/compat.go'\npatching file 'pkg/services/publicdashboards/service/query.go'\npatching file 'pkg/tsdb/sqleng/resample.go'\n"
+  },
+  {
+    "command": [
+      "patch",
+      "--batch",
+      "--fuzz=0",
+      "-p1",
+      "-i",
+      "/Users/bixenonoff/WORK/GRAFANA_PRJ/PATCH/2021.SAST-review-followup.patch.new"
+    ],
+    "returncode": 0,
+    "output": "patching file 'vendor/github.com/urfave/cli/v2/command.go'\npatching file 'pkg/middleware/recovery.go'\npatching file 'pkg/api/frontendsettings.go'\npatching file 'pkg/tsdb/azuremonitor/metrics/url-builder.go'\n"
+  }
+]

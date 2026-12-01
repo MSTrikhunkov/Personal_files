@@ -1,0 +1,14 @@
+Local fix for DEP-0061: propagate the decoder error instead of the write error.
+Upstream provenance not verified. No regression tests added.
+
+--- a/vendor/github.com/prometheus/prometheus/tsdb/wal.go
++++ b/vendor/github.com/prometheus/prometheus/tsdb/wal.go
+@@ -1275,7 +1275,7 @@
+ 		},
+ 	)
+ 	if decErr != nil {
+-		return errors.Wrap(err, "decode old entries")
++		return errors.Wrap(decErr, "decode old entries")
+ 	}
+ 	if err != nil {
+ 		return errors.Wrap(err, "write new entries")

@@ -1,0 +1,22 @@
+{
+  "DEP-0173": {
+    "status": "fix_prepared_verified_build",
+    "path": "vendor/github.com/urfave/cli/v2/command.go",
+    "evidence": "App.Command may return nil for a configured missing default command. Guard now returns fmt.Errorf before dereferencing Subcommands. Existing fmt import/error-return flow used. urfave/cli/v2 compiles under overlay; vendored package has no existing tests. No new regression tests added."
+  },
+  "REVIEW-2004": {
+    "status": "fix_prepared_existing_tests_pass",
+    "path": "pkg/middleware/recovery.go",
+    "evidence": "After existing already-written guard, missing ReqContext now produces plain HTTP500 via http.Error(w) and returns before template construction. Normal API/HTML paths and ErrAbortHandler behavior retained. Existing TestRecoveryMiddleware passes."
+  },
+  "REVIEW-2011": {
+    "status": "fix_prepared_existing_tests_pass",
+    "path": "pkg/tsdb/azuremonitor/metrics/url-builder.go",
+    "evidence": "Require equal metric-namespace resource type and resource-name component counts after Storage/default normalization; mismatch returns error instead of truncating identity or dropping surplus names. Existing explicit ResourceURI bypass retained. Full Azure metrics existing suite passes, including nested NetApp and Storage normalization paths."
+  },
+  "17": {
+    "status": "fix_prepared_existing_tests_pass",
+    "path": "pkg/api/frontendsettings.go",
+    "evidence": "After optional JsonData.MustMap extraction allocate DTO JSONData when nil. Handles nil wrapper, non-object/null wrapper and typed nil map; valid maps remain unchanged. Protects Prometheus directUrl and SQL database assignments. Existing TestHTTPServer_GetFrontendSettings* tests pass."
+  }
+}

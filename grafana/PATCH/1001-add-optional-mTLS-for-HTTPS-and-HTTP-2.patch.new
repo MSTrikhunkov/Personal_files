@@ -1,0 +1,424 @@
+From 8676e0c71130889d425f5d189cdf4f5b69810b23 Mon Sep 17 00:00:00 2001
+From: Zimonin Maxim <Zimonin.M.D@sbertech.ru>
+Date: Thu, 22 Oct 2026 09:46:24 +0000
+Subject: [PATCH] add optional mTLS for HTTPS and HTTP/2
+
+---
+ conf/defaults.ini                |   8 ++
+ pkg/api/http_server.go           |   8 ++
+ pkg/api/http_server_mtls.go      |  36 ++++++++
+ pkg/api/http_server_mtls_test.go | 149 +++++++++++++++++++++++++++++++
+ pkg/api/http_server_test.go      |  54 +++++++++++
+ pkg/setting/setting.go           |  17 ++++
+ pkg/setting/setting_mtls_test.go |  47 ++++++++++
+ 7 files changed, 319 insertions(+)
+ create mode 100644 pkg/api/http_server_mtls.go
+ create mode 100644 pkg/api/http_server_mtls_test.go
+ create mode 100644 pkg/setting/setting_mtls_test.go
+
+diff --git a/conf/defaults.ini b/conf/defaults.ini
+index 4221144..6ae759f 100644
+--- a/conf/defaults.ini
++++ b/conf/defaults.ini
+@@ -70,6 +70,14 @@ enable_gzip = false
+ cert_file =
+ cert_key =
+ 
++# Incoming TLS client certificate verification (https and h2 only).
++# none preserves ordinary HTTPS; require_and_verify enables mandatory mTLS.
++# This does not replace Grafana user authentication or configure datasources.
++client_auth = none
++# PEM CA bundle trusted to issue client certificates. Required for mTLS.
++# Loaded at startup; restart Grafana after changing this bundle.
++client_ca_file =
++
+ # Unix socket gid
+ # Changing the gid of a file without privileges requires that the target group is in the group of the process and that the process is the file owner
+ # It is recommended to set the gid as http server user gid
+diff --git a/pkg/api/http_server.go b/pkg/api/http_server.go
+index 8a29270..4f70aa2 100644
+--- a/pkg/api/http_server.go
++++ b/pkg/api/http_server.go
+@@ -600,6 +600,10 @@ func (hs *HTTPServer) configureHttps() error {
+ 		CipherSuites: tlsCiphers,
+ 	}
+ 
++	if err := configureTLSClientAuth(tlsCfg, hs.Cfg.ClientAuth, hs.Cfg.ClientCAFile); err != nil {
++		return err
++	}
++
+ 	hs.httpSrv.TLSConfig = tlsCfg
+ 	hs.httpSrv.TLSNextProto = make(map[string]func(*http.Server, *tls.Conn, http.Handler))
+ 
+@@ -629,6 +633,10 @@ func (hs *HTTPServer) configureHttp2() error {
+ 		NextProtos:   []string{"h2", "http/1.1"},
+ 	}
+ 
++	if err := configureTLSClientAuth(tlsCfg, hs.Cfg.ClientAuth, hs.Cfg.ClientCAFile); err != nil {
++		return err
++	}
++
+ 	hs.httpSrv.TLSConfig = tlsCfg
+ 
+ 	return nil
+diff --git a/pkg/api/http_server_mtls.go b/pkg/api/http_server_mtls.go
+new file mode 100644
+index 0000000..cd63335
+--- /dev/null
++++ b/pkg/api/http_server_mtls.go
+@@ -0,0 +1,36 @@
++package api
++
++import (
++	"crypto/tls"
++	"crypto/x509"
++	"errors"
++	"fmt"
++	"os"
++	"strings"
++)
++
++// configureTLSClientAuth uses only the explicitly configured client CA bundle.
++// It must be called for both HTTPS and HTTP/2 before the listener is served.
++func configureTLSClientAuth(cfg *tls.Config, mode, caFile string) error {
++	switch mode {
++	case "", "none":
++		return nil
++	case "require_and_verify":
++	default:
++		return fmt.Errorf("invalid server.client_auth %q: expected none or require_and_verify", mode)
++	}
++	if strings.TrimSpace(caFile) == "" {
++		return errors.New("server.client_ca_file is required when client_auth is require_and_verify")
++	}
++	pemCA, err := os.ReadFile(caFile)
++	if err != nil {
++		return fmt.Errorf("could not read server.client_ca_file: %w", err)
++	}
++	pool := x509.NewCertPool()
++	if !pool.AppendCertsFromPEM(pemCA) {
++		return errors.New("server.client_ca_file contains no valid PEM certificates")
++	}
++	cfg.ClientCAs = pool
++	cfg.ClientAuth = tls.RequireAndVerifyClientCert
++	return nil
++}
+diff --git a/pkg/api/http_server_mtls_test.go b/pkg/api/http_server_mtls_test.go
+new file mode 100644
+index 0000000..0e7bc91
+--- /dev/null
++++ b/pkg/api/http_server_mtls_test.go
+@@ -0,0 +1,149 @@
++package api
++
++import (
++	"crypto/ecdsa"
++	"crypto/elliptic"
++	"crypto/rand"
++	"crypto/tls"
++	"crypto/x509"
++	"crypto/x509/pkix"
++	"encoding/pem"
++	"io"
++	"log"
++	"math/big"
++	"net/http"
++	"net/http/httptest"
++	"os"
++	"path/filepath"
++	"testing"
++	"time"
++)
++
++func mtlsTestCertificate(t *testing.T, parent *x509.Certificate, signer *ecdsa.PrivateKey, usage x509.ExtKeyUsage, expired bool) (tls.Certificate, *x509.Certificate, *ecdsa.PrivateKey) {
++	t.Helper()
++	key, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
++	if err != nil {
++		t.Fatal(err)
++	}
++	serial, err := rand.Int(rand.Reader, new(big.Int).Lsh(big.NewInt(1), 128))
++	if err != nil {
++		t.Fatal(err)
++	}
++	cert := &x509.Certificate{SerialNumber: serial, Subject: pkix.Name{CommonName: "mtls-test"}, NotBefore: time.Now().Add(-time.Hour), NotAfter: time.Now().Add(time.Hour), KeyUsage: x509.KeyUsageDigitalSignature}
++	if parent == nil {
++		cert.IsCA = true
++		cert.BasicConstraintsValid = true
++		cert.KeyUsage |= x509.KeyUsageCertSign
++		parent, signer = cert, key
++	} else {
++		cert.ExtKeyUsage = []x509.ExtKeyUsage{usage}
++	}
++	if expired {
++		cert.NotBefore = time.Now().Add(-2 * time.Hour)
++		cert.NotAfter = time.Now().Add(-time.Hour)
++	}
++	der, err := x509.CreateCertificate(rand.Reader, cert, parent, &key.PublicKey, signer)
++	if err != nil {
++		t.Fatal(err)
++	}
++	parsed, err := x509.ParseCertificate(der)
++	if err != nil {
++		t.Fatal(err)
++	}
++	return tls.Certificate{Certificate: [][]byte{der}, PrivateKey: key, Leaf: parsed}, parsed, key
++}
++
++func TestTLSClientAuthConfiguration(t *testing.T) {
++	dir := t.TempDir()
++	bad := filepath.Join(dir, "bad.pem")
++	if err := os.WriteFile(bad, []byte("invalid PEM"), 0600); err != nil {
++		t.Fatal(err)
++	}
++	for _, tc := range []struct {
++		name, mode, file string
++		fail             bool
++	}{
++		{"default", "", "", false},
++		{"disabled", "none", filepath.Join(dir, "missing"), false},
++		{"typo", "require_and_verfy", "", true},
++		{"missing path", "require_and_verify", "", true},
++		{"missing file", "require_and_verify", filepath.Join(dir, "missing"), true},
++		{"bad PEM", "require_and_verify", bad, true},
++	} {
++		t.Run(tc.name, func(t *testing.T) {
++			cfg := &tls.Config{MinVersion: tls.VersionTLS12}
++			err := configureTLSClientAuth(cfg, tc.mode, tc.file)
++			if (err != nil) != tc.fail {
++				t.Fatalf("error=%v, want failure=%v", err, tc.fail)
++			}
++			if cfg.ClientAuth != tls.NoClientCert {
++				t.Fatal("configuration changed on disabled or invalid input")
++			}
++		})
++	}
++}
++
++// Exercise actual TLS handshakes and an HTTP response, not just Config fields.
++func TestTLSClientAuthHandshake(t *testing.T) {
++	_, ca, caKey := mtlsTestCertificate(t, nil, nil, 0, false)
++	_, otherCA, otherKey := mtlsTestCertificate(t, nil, nil, 0, false)
++	valid, _, _ := mtlsTestCertificate(t, ca, caKey, x509.ExtKeyUsageClientAuth, false)
++	untrusted, _, _ := mtlsTestCertificate(t, otherCA, otherKey, x509.ExtKeyUsageClientAuth, false)
++	expired, _, _ := mtlsTestCertificate(t, ca, caKey, x509.ExtKeyUsageClientAuth, true)
++	wrongEKU, _, _ := mtlsTestCertificate(t, ca, caKey, x509.ExtKeyUsageServerAuth, false)
++	caFile := filepath.Join(t.TempDir(), "ca.pem")
++	if err := os.WriteFile(caFile, pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: ca.Raw}), 0600); err != nil {
++		t.Fatal(err)
++	}
++	for _, version := range []uint16{tls.VersionTLS12, tls.VersionTLS13} {
++		for _, tc := range []struct {
++			name string
++			cert *tls.Certificate
++			mode string
++			ok   bool
++		}{
++			{"trusted", &valid, "require_and_verify", true},
++			{"absent", nil, "require_and_verify", false},
++			{"untrusted", &untrusted, "require_and_verify", false},
++			{"expired", &expired, "require_and_verify", false},
++			{"wrong EKU", &wrongEKU, "require_and_verify", false},
++			{"ordinary HTTPS", nil, "none", true},
++		} {
++			t.Run(tls.VersionName(version)+"/"+tc.name, func(t *testing.T) {
++				srv := httptest.NewUnstartedServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { w.WriteHeader(http.StatusOK) }))
++				srv.Config.ErrorLog = log.New(io.Discard, "", 0)
++				srv.TLS = &tls.Config{MinVersion: version, MaxVersion: version}
++				if err := configureTLSClientAuth(srv.TLS, tc.mode, caFile); err != nil {
++					t.Fatal(err)
++				}
++				srv.StartTLS()
++				defer srv.Close()
++				roots := x509.NewCertPool()
++				roots.AddCert(srv.Certificate())
++				clientTLS := &tls.Config{RootCAs: roots, MinVersion: version, MaxVersion: version}
++				// Force transmission of a negative certificate, even when its issuer is not
++				// in the server's acceptable CA list. Otherwise this tests absence twice.
++				if tc.cert != nil {
++					clientTLS.GetClientCertificate = func(*tls.CertificateRequestInfo) (*tls.Certificate, error) { return tc.cert, nil }
++				}
++				transport := &http.Transport{TLSClientConfig: clientTLS}
++				defer transport.CloseIdleConnections()
++				client := &http.Client{Transport: transport, Timeout: 5 * time.Second}
++				resp, err := client.Get(srv.URL)
++				if err != nil {
++					if tc.ok {
++						t.Fatal(err)
++					}
++					return
++				}
++				defer resp.Body.Close()
++				if !tc.ok {
++					t.Fatalf("negative certificate reached HTTP: %d", resp.StatusCode)
++				}
++				if resp.StatusCode != http.StatusOK {
++					t.Fatalf("status %d", resp.StatusCode)
++				}
++			})
++		}
++	}
++}
+diff --git a/pkg/api/http_server_test.go b/pkg/api/http_server_test.go
+index 5cb9900..c7fbff4 100644
+--- a/pkg/api/http_server_test.go
++++ b/pkg/api/http_server_test.go
+@@ -1,10 +1,18 @@
+ package api
+ 
+ import (
++	"crypto/ecdsa"
++	"crypto/tls"
++	"crypto/x509"
++	"encoding/pem"
++	"net/http"
++	"os"
++	"path/filepath"
+ 	"testing"
+ 
+ 	"github.com/stretchr/testify/assert"
+ 
++	"github.com/grafana/grafana/pkg/infra/log"
+ 	"github.com/grafana/grafana/pkg/setting"
+ )
+ 
+@@ -27,3 +35,49 @@ func TestHTTPServer_MetricsBasicAuth(t *testing.T) {
+ 		assert.False(t, ts.metricsEndpointBasicAuthEnabled())
+ 	})
+ }
++
++// Verify that both Grafana TLS setup paths install the client verification policy.
++func TestHTTPServer_ClientAuth(t *testing.T) {
++	_, ca, key := mtlsTestCertificate(t, nil, nil, 0, false)
++	serverCert, _, _ := mtlsTestCertificate(t, ca, key, x509.ExtKeyUsageServerAuth, false)
++	dir := t.TempDir()
++	caPath := filepath.Join(dir, "ca.pem")
++	certPath := filepath.Join(dir, "server.pem")
++	keyPath := filepath.Join(dir, "server-key.pem")
++	keyDER, err := x509.MarshalECPrivateKey(serverCert.PrivateKey.(*ecdsa.PrivateKey))
++	if err != nil {
++		t.Fatal(err)
++	}
++	for p, data := range map[string][]byte{
++		caPath:   pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: ca.Raw}),
++		certPath: pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: serverCert.Certificate[0]}),
++		keyPath:  pem.EncodeToMemory(&pem.Block{Type: "EC PRIVATE KEY", Bytes: keyDER}),
++	} {
++		if err := os.WriteFile(p, data, 0600); err != nil {
++			t.Fatal(err)
++		}
++	}
++	for _, protocol := range []setting.Scheme{setting.HTTPSScheme, setting.HTTP2Scheme} {
++		t.Run(string(protocol), func(t *testing.T) {
++			cfg := setting.NewCfg()
++			cfg.Protocol, cfg.CertFile, cfg.KeyFile = protocol, certPath, keyPath
++			cfg.MinTLSVersion = "TLS1.2"
++			cfg.ClientAuth, cfg.ClientCAFile = "require_and_verify", caPath
++			hs := &HTTPServer{Cfg: cfg, httpSrv: &http.Server{}, log: log.New("mtls-test")}
++			configure := hs.configureHttps
++			if protocol == setting.HTTP2Scheme {
++				configure = hs.configureHttp2
++			}
++			if err := configure(); err != nil {
++				t.Fatal(err)
++			}
++			if hs.httpSrv.TLSConfig.ClientAuth != tls.RequireAndVerifyClientCert || hs.httpSrv.TLSConfig.ClientCAs == nil {
++				t.Fatal("mTLS policy missing")
++			}
++			cfg.ClientCAFile = filepath.Join(dir, "missing")
++			if err := configure(); err == nil {
++				t.Fatal("invalid CA must fail setup")
++			}
++		})
++	}
++}
+diff --git a/pkg/setting/setting.go b/pkg/setting/setting.go
+index d674ad3..767fca0 100644
+--- a/pkg/setting/setting.go
++++ b/pkg/setting/setting.go
+@@ -154,6 +154,8 @@ type Cfg struct {
+ 	// HTTP Server Settings
+ 	CertFile         string
+ 	KeyFile          string
++	ClientAuth       string
++	ClientCAFile     string
+ 	HTTPAddr         string
+ 	HTTPPort         string
+ 	AppURL           string
+@@ -1954,6 +1956,21 @@ func (cfg *Cfg) readServerSettings(iniFile *ini.File) error {
+ 		cfg.SocketPath = server.Key("socket").String()
+ 	}
+ 
++	cfg.ClientAuth = valueAsString(server, "client_auth", "none")
++	cfg.ClientCAFile = server.Key("client_ca_file").String()
++	switch cfg.ClientAuth {
++	case "none":
++	case "require_and_verify":
++		if cfg.Protocol != HTTPSScheme && cfg.Protocol != HTTP2Scheme {
++			return errors.New("server.client_auth requires protocol https or h2")
++		}
++		if strings.TrimSpace(cfg.ClientCAFile) == "" {
++			return errors.New("server.client_ca_file is required when client_auth is require_and_verify")
++		}
++	default:
++		return fmt.Errorf("invalid server.client_auth %q: expected none or require_and_verify", cfg.ClientAuth)
++	}
++
+ 	cfg.MinTLSVersion = valueAsString(server, "min_tls_version", "TLS1.2")
+ 	if cfg.MinTLSVersion == "TLS1.0" || cfg.MinTLSVersion == "TLS1.1" {
+ 		return fmt.Errorf("TLS version not configured correctly:%v, allowed values are TLS1.2 and TLS1.3", cfg.MinTLSVersion)
+diff --git a/pkg/setting/setting_mtls_test.go b/pkg/setting/setting_mtls_test.go
+new file mode 100644
+index 0000000..7f9becb
+--- /dev/null
++++ b/pkg/setting/setting_mtls_test.go
+@@ -0,0 +1,47 @@
++package setting
++
++import (
++	"strings"
++	"testing"
++
++	"gopkg.in/ini.v1"
++)
++
++func TestServerClientAuthSettings(t *testing.T) {
++	for _, tc := range []struct{ name, protocol, mode, ca, wantError string }{
++		{"default", "http", "", "", ""},
++		{"ordinary HTTPS", "https", "none", "", ""},
++		{"HTTPS mTLS", "https", "require_and_verify", "/test/ca.pem", ""},
++		{"HTTP2 mTLS", "h2", "require_and_verify", "/test/ca.pem", ""},
++		{"HTTP rejected", "http", "require_and_verify", "/test/ca.pem", "requires protocol"},
++		{"socket rejected", "socket", "require_and_verify", "/test/ca.pem", "requires protocol"},
++		{"CA required", "https", "require_and_verify", "", "client_ca_file is required"},
++		{"typo rejected", "https", "require_and_verfy", "/test/ca.pem", "invalid server.client_auth"},
++	} {
++		t.Run(tc.name, func(t *testing.T) {
++			cfg := NewCfg()
++			f := ini.Empty()
++			for k, v := range map[string]string{"protocol": tc.protocol, "client_auth": tc.mode, "client_ca_file": tc.ca, "static_root_path": "../../public"} {
++				f.Section("server").Key(k).SetValue(v)
++			}
++			cfg.Raw = f
++			err := cfg.readServerSettings(f)
++			if tc.wantError != "" {
++				if err == nil || !strings.Contains(err.Error(), tc.wantError) {
++					t.Fatalf("got %v, want %s", err, tc.wantError)
++				}
++				return
++			}
++			if err != nil {
++				t.Fatal(err)
++			}
++			wantMode := tc.mode
++			if wantMode == "" {
++				wantMode = "none"
++			}
++			if cfg.ClientAuth != wantMode || cfg.ClientCAFile != tc.ca {
++				t.Fatalf("unexpected settings: %q %q", cfg.ClientAuth, cfg.ClientCAFile)
++			}
++		})
++	}
++}
+-- 
+2.52.0
+

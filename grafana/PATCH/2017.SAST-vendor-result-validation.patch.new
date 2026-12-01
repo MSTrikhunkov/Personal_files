@@ -1,0 +1,210 @@
+--- a/vendor/github.com/apache/arrow/go/v13/arrow/ipc/metadata.go
++++ b/vendor/github.com/apache/arrow/go/v13/arrow/ipc/metadata.go
+@@ -499,7 +499,7 @@
+ 
+ 	var dictFB flatbuffers.UOffsetT
+ 	if storageType.ID() == arrow.DICTIONARY {
+-		idxType := field.Type.(*arrow.DictionaryType).IndexType.(arrow.FixedWidthDataType)
++		idxType := storageType.(*arrow.DictionaryType).IndexType.(arrow.FixedWidthDataType)
+ 
+ 		dictID, err := fv.memo.GetFieldID(fv.pos.Path())
+ 		if err != nil {
+@@ -516,7 +516,7 @@
+ 		flatbuf.DictionaryEncodingStart(fv.b)
+ 		flatbuf.DictionaryEncodingAddId(fv.b, dictID)
+ 		flatbuf.DictionaryEncodingAddIndexType(fv.b, indexTypeOffset)
+-		flatbuf.DictionaryEncodingAddIsOrdered(fv.b, field.Type.(*arrow.DictionaryType).Ordered)
++		flatbuf.DictionaryEncodingAddIsOrdered(fv.b, storageType.(*arrow.DictionaryType).Ordered)
+ 		dictFB = flatbuf.DictionaryEncodingEnd(fv.b)
+ 	}
+ 
+--- a/vendor/cuelang.org/go/cue/path.go
++++ b/vendor/cuelang.org/go/cue/path.go
+@@ -380,12 +380,15 @@
+ 		return Index(int(i))
+ 
+ 	case token.STRING:
+-		info, _, _, _ := literal.ParseQuotes(b.Value, b.Value)
+-		if !info.IsDouble() {
++		info, _, _, err := literal.ParseQuotes(b.Value, b.Value)
++		if err != nil || !info.IsDouble() {
+ 			return Selector{pathError{
+ 				errors.Newf(token.NoPos, "invalid string index %s", b.Value)}}
+ 		}
+-		s, _ := literal.Unquote(b.Value)
++		s, err := literal.Unquote(b.Value)
++		if err != nil {
++			return Selector{pathError{errors.Newf(token.NoPos, "invalid string index %s", b.Value)}}
++		}
+ 		return Selector{stringSelector(s)}
+ 
+ 	default:
+--- a/vendor/cuelang.org/go/internal/core/convert/go.go
++++ b/vendor/cuelang.org/go/internal/core/convert/go.go
+@@ -274,6 +274,9 @@
+ 		return n
+ 
+ 	case *apd.Decimal:
++		if v == nil || v.Form != apd.Finite {
++			return ctx.AddErr(errors.Newf(token.NoPos, "invalid non-finite decimal"))
++		}
+ 		// TODO: should we allow an "int" bit to be set here? It is a bit
+ 		// tricky, as we would also need to pass down the result of rounding.
+ 		// So more likely an API must return explicitly whether a value is
+--- a/vendor/cuelang.org/go/cue/types.go
++++ b/vendor/cuelang.org/go/cue/types.go
+@@ -1338,6 +1338,9 @@
+ func (v Value) Bytes() ([]byte, error) {
+ 	v, _ = v.Default()
+ 	ctx := v.ctx()
++	if err := v.checkKind(ctx, adt.BytesKind|adt.StringKind); err != nil {
++		return nil, v.toErr(err)
++	}
+ 	switch x := v.eval(ctx).(type) {
+ 	case *adt.Bytes:
+ 		return append([]byte(nil), x.B...), nil
+@@ -1352,6 +1355,9 @@
+ func (v hiddenValue) Reader() (io.Reader, error) {
+ 	v, _ = v.Default()
+ 	ctx := v.ctx()
++	if err := v.checkKind(ctx, adt.BytesKind|adt.StringKind); err != nil {
++		return nil, v.toErr(err)
++	}
+ 	switch x := v.eval(ctx).(type) {
+ 	case *adt.Bytes:
+ 		return bytes.NewReader(x.B), nil
+--- a/vendor/cuelang.org/go/internal/internal.go
++++ b/vendor/cuelang.org/go/internal/internal.go
+@@ -392,7 +392,7 @@
+ // GenPath reports the directory in which to store generated files.
+ func GenPath(root string) string {
+ 	info, err := os.Stat(filepath.Join(root, "cue.mod"))
+-	if os.IsNotExist(err) || !info.IsDir() {
++	if err != nil || !info.IsDir() {
+ 		// Try legacy pkgDir mode
+ 		pkgDir := filepath.Join(root, "pkg")
+ 		if err == nil && !info.IsDir() {
+--- a/vendor/github.com/golang-jwt/jwt/v4/map_claims.go
++++ b/vendor/github.com/golang-jwt/jwt/v4/map_claims.go
+@@ -50,7 +50,10 @@
+ 
+ 		return verifyExp(&newNumericDateFromSeconds(exp).Time, cmpTime, req)
+ 	case json.Number:
+-		v, _ := exp.Float64()
++		v, err := exp.Float64()
++		if err != nil {
++			return false
++		}
+ 
+ 		return verifyExp(&newNumericDateFromSeconds(v).Time, cmpTime, req)
+ 	}
+@@ -76,7 +79,10 @@
+ 
+ 		return verifyIat(&newNumericDateFromSeconds(iat).Time, cmpTime, req)
+ 	case json.Number:
+-		v, _ := iat.Float64()
++		v, err := iat.Float64()
++		if err != nil {
++			return false
++		}
+ 
+ 		return verifyIat(&newNumericDateFromSeconds(v).Time, cmpTime, req)
+ 	}
+@@ -102,7 +108,10 @@
+ 
+ 		return verifyNbf(&newNumericDateFromSeconds(nbf).Time, cmpTime, req)
+ 	case json.Number:
+-		v, _ := nbf.Float64()
++		v, err := nbf.Float64()
++		if err != nil {
++			return false
++		}
+ 
+ 		return verifyNbf(&newNumericDateFromSeconds(v).Time, cmpTime, req)
+ 	}
+--- a/vendor/k8s.io/apiserver/pkg/server/routes/openapi.go
++++ b/vendor/k8s.io/apiserver/pkg/server/routes/openapi.go
+@@ -68,6 +68,7 @@
+ 		spec, err := builder3.BuildOpenAPISpecFromRoutes(restfuladapter.AdaptWebServices(ws), oa.Config)
+ 		if err != nil {
+ 			klog.Errorf("Failed to build OpenAPI v3 for group %s, %q", gv, err)
++			continue
+ 
+ 		}
+ 		openAPIVersionedService.UpdateGroupVersion(gv, spec)
+--- a/vendor/xorm.io/xorm/statement.go
++++ b/vendor/xorm.io/xorm/statement.go
+@@ -930,7 +930,9 @@
+ 	v := rValue(bean)
+ 	isStruct := v.Kind() == reflect.Struct
+ 	if isStruct {
+-		statement.setRefBean(bean)
++		if err := statement.setRefBean(bean); err != nil {
++			return "", nil, err
++		}
+ 	}
+ 
+ 	var columnStr = statement.ColumnStr
+@@ -986,7 +988,9 @@
+ 	var condArgs []any
+ 	var err error
+ 	if len(beans) > 0 {
+-		statement.setRefBean(beans[0])
++		if err := statement.setRefBean(beans[0]); err != nil {
++			return "", nil, err
++		}
+ 		condSQL, condArgs, err = statement.genConds(beans[0])
+ 	} else {
+ 		condSQL, condArgs, err = builder.ToSQL(statement.cond)
+--- a/vendor/xorm.io/xorm/session_update.go
++++ b/vendor/xorm.io/xorm/session_update.go
+@@ -151,6 +151,9 @@
+ 					k = ct.Elem().Kind()
+ 				}
+ 				if k == reflect.Struct {
++					if session.statement.RefTable == nil {
++						return 0, ErrTableNotFound
++					}
+ 					var err error
+ 					autoCond, err = session.statement.buildConds(session.statement.RefTable, condiBean[0], true, true, false, true, false)
+ 					if err != nil {
+--- a/vendor/github.com/blugelabs/bluge/index/writer.go
++++ b/vendor/github.com/blugelabs/bluge/index/writer.go
+@@ -306,6 +306,9 @@
+ 
+ 	// optimistically prepare obsoletes outside of rootLock
+ 	root := s.currentSnapshot()
++	if root == nil {
++		return segment.ErrClosed
++	}
+ 	defer func() { _ = root.Close() }()
+ 
+ 	for _, seg := range root.segment {
+--- a/vendor/k8s.io/apiserver/pkg/server/genericapiserver.go
++++ b/vendor/k8s.io/apiserver/pkg/server/genericapiserver.go
+@@ -708,8 +708,11 @@
+ func (s preparedGenericAPIServer) NonBlockingRun(stopCh <-chan struct{}, shutdownTimeout time.Duration) (<-chan struct{}, <-chan struct{}, error) {
+ 	// Use an internal stop channel to allow cleanup of the listeners on error.
+ 	internalStopCh := make(chan struct{})
+-	var stoppedCh <-chan struct{}
+-	var listenerStoppedCh <-chan struct{}
++	// Without a listener there is no HTTP server shutdown to wait for.
++	completedCh := make(chan struct{})
++	close(completedCh)
++	var stoppedCh <-chan struct{} = completedCh
++	var listenerStoppedCh <-chan struct{} = completedCh
+ 	if s.SecureServingInfo != nil && s.Handler != nil {
+ 		var err error
+ 		stoppedCh, listenerStoppedCh, err = s.SecureServingInfo.Serve(s.Handler, shutdownTimeout, internalStopCh)
+--- a/vendor/cuelang.org/go/internal/core/convert/go.go
++++ b/vendor/cuelang.org/go/internal/core/convert/go.go
+@@ -225,6 +225,9 @@
+ 
+ func convertRec(ctx *adt.OpContext, nilIsTop bool, x interface{}) adt.Value {
+ 	if t := (&types.Value{}); types.CastValue(t, x) {
++		if t.V == nil {
++			return ctx.AddErrf("cannot convert an undefined CUE value")
++		}
+ 		// TODO: panic if nto the same runtime.
+ 		return t.V
+ 	}

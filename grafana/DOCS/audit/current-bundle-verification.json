@@ -1,0 +1,577 @@
+{
+  "date": "2026-12-01",
+  "scope": "95 source patches, architecture patch dry-run; no new tests.",
+  "source_patches": [
+    {
+      "id": "1",
+      "path": "SOURCES/0001-update-grafana-cli-script-with-distro-specific-paths.patch",
+      "sha256": "17eb63ee4fc129bee07c0c67d6dee28a4493f168d9b6df5d8a99ce1158f88bc1",
+      "verification": "applied"
+    },
+    {
+      "id": "2",
+      "path": "SOURCES/0002-add-manpages.patch",
+      "sha256": "15b22b10afff676a791ebaa73bf20175d2cf8bf1df8ce7266b62aeab0f4b4beb",
+      "verification": "applied"
+    },
+    {
+      "id": "3",
+      "path": "SOURCES/0003-update-default-configuration.patch",
+      "sha256": "b90c99d0b48368bac84c7596e87c3bcf24b6dd0011cde072a86ea7da6d3014f5",
+      "verification": "applied"
+    },
+    {
+      "id": "4",
+      "path": "SOURCES/0004-remove-unused-backend-dependencies.patch",
+      "sha256": "9b363a32c44ae7eb15f5bb8bbb02294f153d47bf861fe28af6d11a0af954e4cc",
+      "verification": "applied"
+    },
+    {
+      "id": "5",
+      "path": "SOURCES/0005-remove-unused-frontend-crypto.patch",
+      "sha256": "ec692ae758e79d7a9d65e1f8a13c03eba9ed46e71adb2993e4ce042e5a88165e",
+      "verification": "applied"
+    },
+    {
+      "id": "6",
+      "path": "SOURCES/0006-skip-marketplace-plugin-install-test.patch",
+      "sha256": "c5333f0ec81ee2fb9aa8c09475973e5e1bba8f30b28effafb31119ac1c2433a0",
+      "verification": "applied"
+    },
+    {
+      "id": "7",
+      "path": "SOURCES/0007-redact-weak-ciphers.patch",
+      "sha256": "ac7d2b25cff2fa099ecdd4cc2cdfb05effeafc53f0ad584b0a003825727ecf25",
+      "verification": "applied"
+    },
+    {
+      "id": "8",
+      "path": "SOURCES/0008-replace-faulty-slices-sort.patch",
+      "sha256": "9a8c39b6b8f8d7b8d2334bc0ccf31174edf19d44ef13149a8b75167523b84327",
+      "verification": "applied"
+    },
+    {
+      "id": "9",
+      "path": "SOURCES/0009-update-wrappers-and-systemd-with-distro-paths.patch",
+      "sha256": "a45d1e3b611076acec826e50769f30c0b4f583985ca7f193f74851e6d89c3069",
+      "verification": "applied"
+    },
+    {
+      "id": "10",
+      "path": "SOURCES/0010-remove-bcrypt-references.patch",
+      "sha256": "18b7c49aa89a36fb39b3b26f60d50bb66d1c98b4ccee8858d0f16a5bb19dba5d",
+      "verification": "applied"
+    },
+    {
+      "id": "11",
+      "path": "SOURCES/0011-fix-dompurify-CVE.patch",
+      "sha256": "91425572c94fdae15b9eb5a1d483f58994942c5a03580b7d52062ab3df6e8c97",
+      "verification": "applied"
+    },
+    {
+      "id": "12",
+      "path": "SOURCES/0012-fix-jwt-CVE.patch",
+      "sha256": "e2fd3c70958b88e490062d2b4a412288593070979b13a9222e28fca8e13c3141",
+      "verification": "applied"
+    },
+    {
+      "id": "13",
+      "path": "SOURCES/0013-fix-CVE-2025-4123.patch",
+      "sha256": "d1b15bc4416b11a15de7110bfc8cfbf14c68a8adf5b5a1c597e516fe3eb19e9d",
+      "verification": "applied"
+    },
+    {
+      "id": "14",
+      "path": "SOURCES/0014-Fix-CVE-2026-21721.patch",
+      "sha256": "d6374956064cbe087754e47d076a8aee4c78c67b74ed2d8c0ccd9950ee36948f",
+      "verification": "applied"
+    },
+    {
+      "id": "15",
+      "path": "SOURCES/0015-Fix-CVE-2026-27877.patch",
+      "sha256": "7d7dc2c374f056be829e32eb98c6c3fdd769ac2752d455ac6b9409eaf846074f",
+      "verification": "applied"
+    },
+    {
+      "id": "16",
+      "path": "SOURCES/0016-fix-x-net-CVE.patch",
+      "sha256": "89d89a00c0e87c26606bd349c7d1afea48e57dd7588379ed7e1e252f016c01b9",
+      "verification": "applied"
+    },
+    {
+      "id": "17",
+      "path": "SOURCES/0017-fix-CVE-2026-42127.patch",
+      "sha256": "f030bacd4f92f490332dbf4ec803418294062f4a3ac6585c8b4f0efd7cdb94ed",
+      "verification": "applied"
+    },
+    {
+      "id": "18",
+      "path": "SOURCES/0018-fix-CVE-2026-33376.patch",
+      "sha256": "ee464864880c71b23ec69522826f08110fec32723576b03fd249b25aa1b8584b",
+      "verification": "applied"
+    },
+    {
+      "id": "19",
+      "path": "SOURCES/0019-fix-CVE-2026-33377.patch",
+      "sha256": "6b2c37e85026bd58b0d1511b9ef11c139cec72931b67d7132b768b9de34a18b9",
+      "verification": "applied"
+    },
+    {
+      "id": "20",
+      "path": "SOURCES/0020-fix-CVE-2026-8609.patch",
+      "sha256": "5549f6cb1c817398b45cae5b9f3cfcced976e8968f2d2fa2ba6aa30158c3e996",
+      "verification": "applied"
+    },
+    {
+      "id": "21",
+      "path": "SOURCES/0021-fix-CVE-2026-33382.patch",
+      "sha256": "97c0a7b0242bb27a0b6d72e508e5321a27e3176af9706d3cda4e42fad21db7ff",
+      "verification": "applied"
+    },
+    {
+      "id": "22",
+      "path": "PATCH/1001-add-optional-mTLS-for-HTTPS-and-HTTP-2.patch.new",
+      "sha256": "f847cfa77e1e5c7fd479170c46faa1df03db4ab921afaaece9a477c6996f1b01",
+      "verification": "applied"
+    },
+    {
+      "id": "23",
+      "path": "PATCH/1002-fix-go-mod-x-net-v0.61.0.patch.new",
+      "sha256": "b277951af962432703eb6ef62715a09adfd7d75c111a5a51cacf611c81e8d839",
+      "verification": "applied"
+    },
+    {
+      "id": "24",
+      "path": "PATCH/1003-fix-CVE-2026-17183.patch.new",
+      "sha256": "b37f7232605df2b71e477f36aab61ff9e27633a171bd55642a8fd19400ff7c0e",
+      "verification": "applied"
+    },
+    {
+      "id": "101",
+      "path": "PATCH/1004-fix-CVE-2025-3415.patch.new",
+      "sha256": "2331ad8a99b6fa5f53243097cc8e3bfd45ef9268c49f4c3d964f4c78b89d6a4b",
+      "verification": "applied"
+    },
+    {
+      "id": "102",
+      "path": "PATCH/1005-fix-CVE-2026-106472.patch.new",
+      "sha256": "1299f6f7aa4df85d85dd1e56c118c8b39d75051666d5797cc8cbbcc626f61c99",
+      "verification": "applied"
+    },
+    {
+      "id": "103",
+      "path": "PATCH/1006-fix-CVE-2026-106475.patch.new",
+      "sha256": "f8fee25658a121b6ecf84b571cbcf5378d0d32fbe9bad988681fdbd93dd2e1ac",
+      "verification": "applied"
+    },
+    {
+      "id": "104",
+      "path": "PATCH/1007-fix-CVE-2026-107365.patch.new",
+      "sha256": "de6a44c914491af8002e52ae72fa8c5c1cc87cac4946aeb883c57e38d489209d",
+      "verification": "applied"
+    },
+    {
+      "id": "105",
+      "path": "PATCH/1008-fix-CVE-2024-10452.patch.new",
+      "sha256": "f41c10da968ec1eae6a42c84e041d854868e1c26e745de720277af98c9794365",
+      "verification": "applied"
+    },
+    {
+      "id": "106",
+      "path": "PATCH/1009-fix-CVE-2025-1088.patch.new",
+      "sha256": "880fc4b16943449c99ef3cff032068c67c03a650c29dcfde7307472fae314b18",
+      "verification": "applied"
+    },
+    {
+      "id": "107",
+      "path": "PATCH/1010-fix-CVE-2026-21720.patch.new",
+      "sha256": "5ae58ff5d181edecf32f3e05a4fc1ccf79a596e8ef63796509ac60601c54b9fc",
+      "verification": "applied"
+    },
+    {
+      "id": "113",
+      "path": "PATCH/1011-fix-CVE-2025-3454.patch.new",
+      "sha256": "7b6d5c1f0b7520be9911250d581cbb8c4b7352f36f4f4bb81596b5c6a190f221",
+      "verification": "applied"
+    },
+    {
+      "id": "114",
+      "path": "PATCH/1012-fix-CVE-2025-6023.patch.new",
+      "sha256": "65789eaf169af7d1339359b1c5a53c3dd328b69cd933b9d10764d48f1980014e",
+      "verification": "applied"
+    },
+    {
+      "id": "116",
+      "path": "PATCH/1013-fix-CVE-2026-10601-42129.patch.new",
+      "sha256": "fe264d8a714815c2bf2e2400959091830e42dfc8e2d2bbedd0f38600a6473574",
+      "verification": "applied"
+    },
+    {
+      "id": "117",
+      "path": "PATCH/1014-fix-CVE-2026-14199.patch.new",
+      "sha256": "2426875548194efee1f79c2a1a1fc5790bc21187eb793a1a0c5a43e6cff0900f",
+      "verification": "applied"
+    },
+    {
+      "id": "119",
+      "path": "PATCH/1015-fix-CVE-2026-21722.patch.new",
+      "sha256": "2537ac613feb10e106e4589351b8d128684dcdffcb9043442dc59f34a9337fac",
+      "verification": "applied"
+    },
+    {
+      "id": "122",
+      "path": "PATCH/1016-fix-CVE-2026-21727.patch.new",
+      "sha256": "7c24fe6b02c156920a899fc2c974bf36211d4b8ce3030d3959edefd80c966473",
+      "verification": "applied"
+    },
+    {
+      "id": "124",
+      "path": "PATCH/1017-fix-CVE-2026-28376.patch.new",
+      "sha256": "3f8b2c8b95e01ad0fcde469a6eb1a03afb55b27df58a4cab7804e7576c82b32a",
+      "verification": "applied"
+    },
+    {
+      "id": "125",
+      "path": "PATCH/1018-fix-CVE-2026-28379.patch.new",
+      "sha256": "38d01c51a4e82b4135dfbce9236c330add82ee07c72d381a00c682eb93ceb4b0",
+      "verification": "applied"
+    },
+    {
+      "id": "127",
+      "path": "PATCH/1019-fix-CVE-2026-28383.patch.new",
+      "sha256": "ba8da6f7cc0f1af4e3db4084ab4639baf70cf757e6427b751ee189a6bc0e6855",
+      "verification": "applied"
+    },
+    {
+      "id": "128",
+      "path": "PATCH/1020-fix-CVE-2026-33378.patch.new",
+      "sha256": "c08ff8ed8b4ec2055906aaf47d98f3bb45aaeb57a7f8ee10d7589f862f086149",
+      "verification": "applied"
+    },
+    {
+      "id": "129",
+      "path": "PATCH/1021-fix-CVE-2026-33381.patch.new",
+      "sha256": "0c4f435137b769ffa2aa744e28e1927bfb05c7f0bc62aecb874765e17e919e80",
+      "verification": "applied"
+    },
+    {
+      "id": "130",
+      "path": "PATCH/1022-update-golang-x-text-0.41.0.patch.new",
+      "sha256": "8041b60f3c3514563989b51c360c9da7a702c9d55fcaaf03567268d3544d3cbf",
+      "verification": "applied"
+    },
+    {
+      "id": "131",
+      "path": "PATCH/1023-update-cloudflare-circl-1.6.3.patch.new",
+      "sha256": "b5f4463a11a9fd5ad0de0dd2a17368930afcd098cae5ef5cbdd4bcda33a82871",
+      "verification": "applied"
+    },
+    {
+      "id": "132",
+      "path": "PATCH/1024-update-goxmldsig-1.6.1.patch.new",
+      "sha256": "c1646ba91aa45bc818bc65740ec96f1551cbec4f52de1036c49dc79fb7001007",
+      "verification": "applied"
+    },
+    {
+      "id": "133",
+      "path": "PATCH/1025-update-x-crypto-0.59.0-go-github-v73.patch.new",
+      "sha256": "897b304f9c3ff0db436cbaecb6abfde88a85640b653f1dabb8c106c943536c49",
+      "verification": "applied"
+    },
+    {
+      "id": "134",
+      "path": "PATCH/1026-update-go-jose-v4.1.9.patch.new",
+      "sha256": "f4d609be14d9c11fea1d03747ba18eac7fdc37de66b465550d883d5db529bf82",
+      "verification": "applied"
+    },
+    {
+      "id": "150",
+      "path": "PATCH/1027-update-go-deps-vendor.patch.new",
+      "sha256": "5b3b44489ddc98064f2761ed2b3b40f1ed8c130a905362d8f56707d0a4d799a6",
+      "verification": "applied"
+    },
+    {
+      "id": "201",
+      "path": "PATCH/1028-fix-CVE-2026-79656.patch.new",
+      "sha256": "ebcb7c22cd93673317a406510bc6d96be322c9a1185e2d06ba483aa5412980e2",
+      "verification": "applied"
+    },
+    {
+      "id": "202",
+      "path": "PATCH/1029-fix-CVE-2026-93294.patch.new",
+      "sha256": "c191e3b8c2bab746473104de44e3eae95acae984ce42de903d8ddff6db1147af",
+      "verification": "applied"
+    },
+    {
+      "id": "203",
+      "path": "PATCH/1030-fix-CVE-2026-88858.patch.new",
+      "sha256": "b82d32b6f3494e877845b273f744ebcdb8284db3fec59d14493397bc08253a56",
+      "verification": "applied"
+    },
+    {
+      "id": "204",
+      "path": "PATCH/1031-fix-CVE-2026-88967.patch.new",
+      "sha256": "aec22b3ac6312984ad69726debdfa583a11d9c4e525b926b6e1026d8908a2e03",
+      "verification": "applied"
+    },
+    {
+      "id": "108",
+      "path": "PATCH/1032-fix-CVE-2026-28380.patch.new",
+      "sha256": "50a188a01c535b585eb4a064f4b2e06c286d5a588ddefed6dc10edc789ed0cdc",
+      "verification": "applied"
+    },
+    {
+      "id": "109",
+      "path": "PATCH/1033-fix-CVE-2026-28374.patch.new",
+      "sha256": "b67f69a0ab22a414e4505b659d736e46c2638dce228095bc07e9db0864d7e799",
+      "verification": "applied"
+    },
+    {
+      "id": "110",
+      "path": "PATCH/1034-fix-CVE-2026-82014.patch.new",
+      "sha256": "329edc1dff04a68813dc757d42a93b7c651bc87b52e6ebe9251e89b234c6dddb",
+      "verification": "applied"
+    },
+    {
+      "id": "111",
+      "path": "PATCH/1035-fix-CVE-2026-102589.patch.new",
+      "sha256": "020f0c4e3a2bb34f4bec9b5cb9c163ca18b966a3e8b28cc7062db6162e2bc293",
+      "verification": "applied"
+    },
+    {
+      "id": "115",
+      "path": "PATCH/1036-fix-CVE-2026-9703.patch.new",
+      "sha256": "23c947917abe9792b0f40672ffbf3c220454fb45ce490c39b0e2e6310e5ebba7",
+      "verification": "applied"
+    },
+    {
+      "id": "118",
+      "path": "PATCH/1037-fix-CVE-2024-11741.patch.new",
+      "sha256": "cb6d2249087ba5139311198de24c2f954bc2f14d5672818dfd993553b2217f89",
+      "verification": "applied"
+    },
+    {
+      "id": "1001",
+      "path": "PATCH/1038-vendor-patch-removed-backend-crypto.patch.new",
+      "sha256": "49cd236e661f9f794bd3d80e00b01737bf7dd7d76c68e0bcfff0a6328818e4fb",
+      "verification": "applied"
+    },
+    {
+      "id": "1003",
+      "path": "SOURCES/1003-vendor-skip-goldenfiles-tests.patch",
+      "sha256": "4da700e1871aa0e91f659ad86eef3fbf158b718624bfaf43f495423e942709fb",
+      "verification": "dry_run"
+    },
+    {
+      "id": "1006",
+      "path": "PATCH/1039-fix-CVE-2026-21723-template-limit.patch.new",
+      "sha256": "10a1311c6c41c253c82353f560251845f83c9ed333df6d94b3e8e55f527ac522",
+      "verification": "applied"
+    },
+    {
+      "id": "1007",
+      "path": "PATCH/1040-vendor-fix-CVE-2024-8986-sdk-build-info.patch.new",
+      "sha256": "2ef306355d81c99d02b1011073caec44b73521ebfe61028a3e0aab3b446070df",
+      "verification": "applied"
+    },
+    {
+      "id": "45000",
+      "path": "PATCH/2000.SAST-pkg.api.login.go.patch.new",
+      "sha256": "5d6eff98ce9c9537e8cc5765208974ede54ad8e6901245398b80377371a90b5c",
+      "verification": "applied"
+    },
+    {
+      "id": "45001",
+      "path": "PATCH/2001.SAST-pkg.cmd.grafana-cli.commands.conflict_user_command.go.patch.new",
+      "sha256": "104a69cf66aeb0d3cf3434958cab5195be7d953dea71659ba3dbc87ec918de8e",
+      "verification": "applied"
+    },
+    {
+      "id": "45002",
+      "path": "PATCH/2002.SAST-pkg.expr.mathexp.reduce.go.patch.new",
+      "sha256": "2defa821b9575400209d660ce8f059b4056f0e5e73f3e4a9a874bd2152af37a5",
+      "verification": "applied"
+    },
+    {
+      "id": "45003",
+      "path": "PATCH/2003.SAST-pkg.infra.metrics.service.go.patch.new",
+      "sha256": "745630b596eaecc594dc367acaa09b53bac34cfd5076ae2c05c15b881cafa720",
+      "verification": "applied"
+    },
+    {
+      "id": "45004",
+      "path": "PATCH/2004.SAST-pkg.middleware.recovery.go.patch.new",
+      "sha256": "df77b653b17dff9c2d5c4adb5f16620912262d523a8d4c45cfa94b96b222faee",
+      "verification": "applied"
+    },
+    {
+      "id": "45005",
+      "path": "PATCH/2005.SAST-pkg.services.dashboards.models.go.patch.new",
+      "sha256": "b437a4889cdcd32dec3d43f36bce26233f14ea6fef4e2d8340ae4aa633716310",
+      "verification": "applied"
+    },
+    {
+      "id": "45006",
+      "path": "PATCH/2006.SAST-pkg.services.ldap.settings.go.patch.new",
+      "sha256": "e160e0e8c21b3023fcda2409f377c9190c4a7a10a361991cc73d850570e4f2ed",
+      "verification": "applied"
+    },
+    {
+      "id": "45007",
+      "path": "PATCH/2007.SAST-pkg.services.ngalert.api.tooling.definitions.alertmanager.go.patch.new",
+      "sha256": "3055d5d2b402543afc38a0b1543a25e7373355412cad84e15f4906ac8f5bc0e5",
+      "verification": "applied"
+    },
+    {
+      "id": "45008",
+      "path": "PATCH/2008.SAST-pkg.tsdb.azuremonitor.azuremonitor.go.patch.new",
+      "sha256": "d219ab16ca2d3b397bb86d3480f12ddd5632c1b72bbdee650f3db43d5c6dfdca",
+      "verification": "applied"
+    },
+    {
+      "id": "45009",
+      "path": "PATCH/2009.SAST-pkg.tsdb.azuremonitor.loganalytics.azure-log-analytics-datasource.go.patch.new",
+      "sha256": "4ced7a7ac0d62e315b8419ce8efef1b0295df50fbe7c9b5cc2ee20200a480051",
+      "verification": "applied"
+    },
+    {
+      "id": "45010",
+      "path": "PATCH/2010.SAST-pkg.tsdb.azuremonitor.metrics.migrations.go.patch.new",
+      "sha256": "e6cbec659aa0fdccc081a13a3d98b84dc198d85d555dd892c0b986e44e7c6aa3",
+      "verification": "applied"
+    },
+    {
+      "id": "45011",
+      "path": "PATCH/2011.SAST-pkg.tsdb.azuremonitor.metrics.url-builder.go.patch.new",
+      "sha256": "a6f9d30d50cf5b00097a9dc3c172ce4cfa2c8d87ee683424f28d565c7630d3fc",
+      "verification": "applied"
+    },
+    {
+      "id": "45012",
+      "path": "PATCH/2012.SAST-pkg.tsdb.influxdb.influxql.converter.converter.go.patch.new",
+      "sha256": "4641e03659583ab15623cf7bd9af93c34b6e8734361189a37f2062008a578a02",
+      "verification": "applied"
+    },
+    {
+      "id": "1041",
+      "path": "PATCH/1041-fix-jwt-v5-CVE-2025-30204.patch.new",
+      "sha256": "22f0bf6850865b6f2800cda742d09b438bf31b84254ee98b9e7ed0492b575b0d",
+      "verification": "applied"
+    },
+    {
+      "id": "1042",
+      "path": "PATCH/1042-fix-CVE-2026-17033-alert-source-url.patch.new",
+      "sha256": "b5e3fbda3d947f5ac232c702bbc14b58482bc56cced83d527fbe49cb9c96fd60",
+      "verification": "applied"
+    },
+    {
+      "id": "1043",
+      "path": "PATCH/1043-fix-CVE-2026-128085-otel-attribute-limit.patch.new",
+      "sha256": "f3d53c465028cd44723ef87c20cdd807bdd97ca60706ea00c60bc35ce65ea63d",
+      "verification": "applied"
+    },
+    {
+      "id": "1044",
+      "path": "PATCH/1044-fix-CVE-2026-81870-otel-config-log.patch.new",
+      "sha256": "69dbd8335e9563fe52bba1364f1e581c57ed7925ffcfbfb2a3604fb6706bd96f",
+      "verification": "applied"
+    },
+    {
+      "id": "1045",
+      "path": "PATCH/1045-fix-CVE-2026-128086-otel-lazy-baggage.patch.new",
+      "sha256": "192183737493f46312db9d138c8f5ddd8c1bcf82e98e53b7d64dc1bb4594c925",
+      "verification": "applied"
+    },
+    {
+      "id": "1046",
+      "path": "PATCH/1046-limit-square-go-jose-v2-decompression.patch.new",
+      "sha256": "838f53d151db1b6af23c069a9e6487bc24a616a13b45bedc10a508b346146649",
+      "verification": "applied"
+    },
+    {
+      "id": "1048",
+      "path": "PATCH/1048-fix-avatar-request-hash-regression.patch.new",
+      "sha256": "f2313d898b0a4240e880b64ca9f729238625fd7ca41a4f31508d7aee39355718",
+      "verification": "applied"
+    },
+    {
+      "id": "1049",
+      "path": "PATCH/1049-fix-CVE-2026-21722-fail-closed-time-range.patch.new",
+      "sha256": "714a66f8e2638a7e2f719d17459c609cde9c0a4e91c0ec2f3ed38de5906dc57c",
+      "verification": "applied"
+    },
+    {
+      "id": "1050",
+      "path": "PATCH/1050-fix-CVE-2025-12141-protect-retained-secret-destinations.patch.new",
+      "sha256": "403c274e2ba7261d658dd83f1febf9ef1571b3b30ae4ea7415925eefbfacdd1e",
+      "verification": "applied"
+    },
+    {
+      "id": "1051",
+      "path": "PATCH/1051-fix-legacy-DingDing-VictorOps-secret-URLs.patch.new",
+      "sha256": "b6c8d976475987fa55b049cf883ba5959af5a2b6312c66cf577fd0945d2b4a17",
+      "verification": "applied"
+    },
+    {
+      "id": "2013",
+      "path": "PATCH/2013.SAST-node-gyp-cmake-external-objects.patch.new",
+      "sha256": "10a18ddbc57095d0859ac645536892bb23af5c731be0bc070c4a07314d5b81dc",
+      "verification": "applied"
+    },
+    {
+      "id": "2014",
+      "path": "PATCH/2014.SAST-vendor-runtime-errors.patch.new",
+      "sha256": "97523d1f387f99977878f4710f9518925f5b1df61f8f91147e4e190d4f54399c",
+      "verification": "applied"
+    },
+    {
+      "id": "2015",
+      "path": "PATCH/2015.SAST-firstparty-runtime-errors.patch.new",
+      "sha256": "b5b75b62cdf57441293bc5a60e3f325c3b440c125063a398a71c9261b14ae520",
+      "verification": "applied"
+    },
+    {
+      "id": "2016",
+      "path": "PATCH/2016.SAST-firstparty-validation-and-time-ranges.patch.new",
+      "sha256": "a5322985704150ea9498917c512a0e3cb0afa4bfd40e581bbb649636fb79e53a",
+      "verification": "applied"
+    },
+    {
+      "id": "2017",
+      "path": "PATCH/2017.SAST-vendor-result-validation.patch.new",
+      "sha256": "e87e3a3d989e665d130a6e306da819dcae6cd68620e2e53ad05b208a5e2a046e",
+      "verification": "applied"
+    },
+    {
+      "id": "2019",
+      "path": "PATCH/2019.SAST-remove-redundant-error-checks.patch.new",
+      "sha256": "92e0ff3e7c3ea604778df43378cfe2dbe504fdcd694eb0c11cf635c8b142efcf",
+      "verification": "applied"
+    },
+    {
+      "id": "1052",
+      "path": "PATCH/1052-fix-GO-2026-6278-websocket-mask.patch.new",
+      "sha256": "b5f73fe705216bb3898349d9d8d86b8f09ed28c218b2905e0db72d1587a9c5cc",
+      "verification": "applied"
+    },
+    {
+      "id": "2020",
+      "path": "PATCH/2020.SAST-prometheus-wal-decode-error.patch.new",
+      "sha256": "efd01e4b44134c995de9c3a4619d165893eafa7d5e27c51f584de9808daa1182",
+      "verification": "applied"
+    },
+    {
+      "id": "1053",
+      "path": "PATCH/1053-fix-CVE-review-followup.patch.new",
+      "sha256": "996af405a4bd953b7f3a22abe1f0da7481d3bacfc23a8402fc3d90bcb98bffbf",
+      "verification": "applied"
+    },
+    {
+      "id": "2021",
+      "path": "PATCH/2021.SAST-review-followup.patch.new",
+      "sha256": "e656713f9fe0e21ee706983b3586e1e90360ce8f27ffd657e664250bc6d609c9",
+      "verification": "applied"
+    }
+  ],
+  "log": "DOCS/audit/patch-verification-final.json"
+}

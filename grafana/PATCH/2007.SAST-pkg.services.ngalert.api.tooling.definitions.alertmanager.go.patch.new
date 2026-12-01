@@ -1,0 +1,27 @@
+From 9d2a8409139c62523831faa73dc870495f02f412 Mon Sep 17 00:00:00 2001
+From: Aleksandr Lazorin <lazorin.a.s@sbertech.ru>
+Date: Wed, 18 Nov 2026 11:40:36 +0000
+Subject: [PATCH] pkg.services.ngalert.api.tooling.definitions.alertmanager.go
+
+---
+ pkg/services/ngalert/api/tooling/definitions/alertmanager.go | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/pkg/services/ngalert/api/tooling/definitions/alertmanager.go b/pkg/services/ngalert/api/tooling/definitions/alertmanager.go
+index 9e3d3a28..4f82c811 100644
+--- a/pkg/services/ngalert/api/tooling/definitions/alertmanager.go
++++ b/pkg/services/ngalert/api/tooling/definitions/alertmanager.go
+@@ -394,6 +394,10 @@ func (s *GettableStatus) UnmarshalJSON(b []byte) error {
+ 	}
+ 
+ 	c := config.Config{}
++	// https://svace-slo.prod.sbt/r/01a17dac-506f-7782-8e39-f80ddf06799f
++	if amStatus.Config == nil || amStatus.Config.Original == nil {
++		return fmt.Errorf("alertmanager status contains no config")
++	}
+ 	if err := yaml.Unmarshal([]byte(*amStatus.Config.Original), &c); err != nil {
+ 		return err
+ 	}
+-- 
+2.47.3
+

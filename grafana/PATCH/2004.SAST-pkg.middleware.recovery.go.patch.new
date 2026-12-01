@@ -1,0 +1,26 @@
+From 4931831e159b74732c4e4a9a77661a6db5f43132 Mon Sep 17 00:00:00 2001
+From: Aleksandr Lazorin <lazorin.a.s@sbertech.ru>
+Date: Wed, 18 Nov 2026 11:40:36 +0000
+Subject: [PATCH] pkg.middleware.recovery.go
+
+---
+ pkg/middleware/recovery.go | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/pkg/middleware/recovery.go b/pkg/middleware/recovery.go
+index 3d23c3e5..5950cb7e 100644
+--- a/pkg/middleware/recovery.go
++++ b/pkg/middleware/recovery.go
+@@ -170,7 +170,8 @@ func Recovery(cfg *setting.Cfg) web.Middleware {
+ 						}
+ 
+ 						ctx.JSON(500, resp)
+-					} else {
++					// https://svace-slo.prod.sbt/r/01a17dac-506e-7c72-bc16-ec22790cafe7
++					} else if ctx != nil {
+ 						ctx.HTML(500, cfg.ErrTemplateName, data)
+ 					}
+ 				}
+-- 
+2.47.3
+

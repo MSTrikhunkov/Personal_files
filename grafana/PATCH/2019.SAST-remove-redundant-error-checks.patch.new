@@ -1,0 +1,194 @@
+--- a/pkg/api/http_server.go
++++ b/pkg/api/http_server.go
+@@ -587,9 +587,6 @@
+ 	}
+ 
+ 	tlsCiphers := hs.getDefaultCiphers(minTlsVersion, string(setting.HTTPSScheme))
+-	if err != nil {
+-		return err
+-	}
+ 
+ 	hs.log.Info("HTTP Server TLS settings", "Min TLS Version", hs.Cfg.MinTLSVersion,
+ 		"configured ciphers", util.TlsCipherIdsToString(tlsCiphers))
+--- a/pkg/services/ldap/settings.go
++++ b/pkg/services/ldap/settings.go
+@@ -85,12 +85,7 @@
+ // GetConfig returns the LDAP config if LDAP is enabled otherwise it returns nil. It returns either cached value of
+ // the config or it reads it and caches it first.
+ func GetConfig(cfg *setting.Cfg) (*Config, error) {
+-	if cfg != nil {
+-		if !cfg.LDAPAuthEnabled {
+-			return nil, nil
+-		}
+-	// https://svace-slo.prod.sbt/r/01a17dac-506e-7f31-9083-869c04f09938
+-	} else if cfg == nil || !cfg.LDAPAuthEnabled {
++	if cfg == nil || !cfg.LDAPAuthEnabled {
+ 		return nil, nil
+ 	}
+ 
+--- a/pkg/services/librarypanels/librarypanels.go
++++ b/pkg/services/librarypanels/librarypanels.go
+@@ -63,7 +63,7 @@
+ func (lps *LibraryPanelService) ConnectLibraryPanelsForDashboard(c context.Context, signedInUser identity.Requester, dash *dashboards.Dashboard) error {
+ 	panels := dash.Data.Get("panels").MustArray()
+ 	libraryPanels := make(map[string]string)
+-	err := connectLibraryPanelsRecursively(c, panels, libraryPanels)
++	err := connectLibraryPanelsRecursively(panels, libraryPanels)
+ 	if err != nil {
+ 		return err
+ 	}
+@@ -80,7 +80,7 @@
+ 	return panel.Interface() != nil || panelType == "row"
+ }
+ 
+-func connectLibraryPanelsRecursively(c context.Context, panels []any, libraryPanels map[string]string) error {
++func connectLibraryPanelsRecursively(panels []any, libraryPanels map[string]string) error {
+ 	for _, panel := range panels {
+ 		panelAsJSON := simplejson.NewFromAny(panel)
+ 		libraryPanel := panelAsJSON.Get("libraryPanel")
+@@ -92,7 +92,7 @@
+ 		// we have a row
+ 		if panelType == "row" {
+ 			rowPanels := panelAsJSON.Get("panels").MustArray()
+-			err := connectLibraryPanelsRecursively(c, rowPanels, libraryPanels)
++			err := connectLibraryPanelsRecursively(rowPanels, libraryPanels)
+ 			if err != nil {
+ 				return err
+ 			}
+--- a/pkg/services/ngalert/migration/store/database.go
++++ b/pkg/services/ngalert/migration/store/database.go
+@@ -370,19 +370,10 @@
+ 			continue
+ 		}
+ 		var descendantCounts []string
+-		var cntErr error
+ 		for kind, cnt := range count {
+ 			if cnt > 0 {
+ 				descendantCounts = append(descendantCounts, fmt.Sprintf("%d %s", cnt, kind))
+-				if err != nil {
+-					cntErr = errors.Join(cntErr, err)
+-					continue
+-				}
+-			}
+-		}
+-		if cntErr != nil {
+-			errs = errors.Join(errs, fmt.Errorf("folder %s: %w", folderUID, cntErr))
+-			continue
++			}
+ 		}
+ 
+ 		if len(descendantCounts) > 0 {
+--- a/pkg/services/pluginsintegration/angularinspector/angularinspector.go
++++ b/pkg/services/pluginsintegration/angularinspector/angularinspector.go
+@@ -14,15 +14,11 @@
+ 
+ func ProvideService(cfg *config.Cfg, dynamic *angulardetectorsprovider.Dynamic) (*Service, error) {
+ 	var detectorsProvider angulardetector.DetectorsProvider
+-	var err error
+ 	static := angularinspector.NewDefaultStaticDetectorsProvider()
+ 	if cfg.Features != nil && cfg.Features.IsEnabledGlobally(featuremgmt.FlagPluginsDynamicAngularDetectionPatterns) {
+ 		detectorsProvider = angulardetector.SequenceDetectorsProvider{dynamic, static}
+ 	} else {
+ 		detectorsProvider = static
+ 	}
+-	if err != nil {
+-		return nil, err
+-	}
+ 	return &Service{Inspector: angularinspector.NewPatternListInspector(detectorsProvider)}, nil
+ }
+--- a/pkg/tsdb/azuremonitor/loganalytics/azure-log-analytics-datasource.go
++++ b/pkg/tsdb/azuremonitor/loganalytics/azure-log-analytics-datasource.go
+@@ -528,9 +528,6 @@
+ 	}
+ 
+ 	portalUrl := azurePortalUrl
+-	if err != nil {
+-		return "", fmt.Errorf("failed to parse base portal URL: %s", err)
+-	}
+ 
+ 	portalUrl += "/#blade/Microsoft_OperationsManagementSuite_Workspace/AnalyticsBlade/initiator/AnalyticsShareLinkToQuery/isQueryEditorVisible/true/scope/"
+ 	resourcesJson := AzureLogAnalyticsURLResources{
+--- a/pkg/tsdb/influxdb/influxql/converter/converter.go
++++ b/pkg/tsdb/influxdb/influxql/converter/converter.go
+@@ -34,9 +34,6 @@
+ 				return rsp
+ 			}
+ 		case "":
+-			if err != nil {
+-				return rspErr(err)
+-			}
+ 			break l1Fields
+ 		default:
+ 			v, err := iter.Read()
+--- a/pkg/util/converter/prom.go
++++ b/pkg/util/converter/prom.go
+@@ -69,9 +69,6 @@
+ 			}
+ 
+ 		case "":
+-			if err != nil {
+-				return rspErr(err)
+-			}
+ 			break l1Fields
+ 
+ 		default:
+@@ -176,9 +173,6 @@
+ 					return rspErr(err)
+ 				}
+ 				encodingFlags = append(encodingFlags, encodingFlag)
+-			}
+-			if err != nil {
+-				return rspErr(err)
+ 			}
+ 		case "resultType":
+ 			resultType, err = iter.ReadString()
+@@ -220,9 +214,6 @@
+ 			}
+ 
+ 		case "":
+-			if err != nil {
+-				return rspErr(err)
+-			}
+ 			if !resultTypeFound {
+ 				return rspErr(fmt.Errorf("no resultType found"))
+ 			}
+@@ -478,9 +469,6 @@
+ 				exCount++
+ 			}
+ 		case "":
+-			if err != nil {
+-				return nil, nil, err
+-			}
+ 			break l1Fields
+ 
+ 		default:
+@@ -931,9 +919,6 @@
+ 					tsField.Append(ts)
+ 				}
+ 			case "":
+-				if err != nil {
+-					return rspErr(err)
+-				}
+ 				break l1Fields
+ 			}
+ 		}
+@@ -1065,9 +1050,6 @@
+ 					tsField.Append(ts)
+ 				}
+ 			case "":
+-				if err != nil {
+-					return rspErr(err)
+-				}
+ 				break l1Fields
+ 			}
+ 		}
+@@ -1100,9 +1082,6 @@
+ 				return nil, nil, err
+ 			}
+ 		case "":
+-			if err != nil {
+-				return nil, nil, err
+-			}
+ 			if parsedLabelsMap, err = labelsToMap(parsedLabels); err != nil {
+ 				return nil, nil, err
+ 			}

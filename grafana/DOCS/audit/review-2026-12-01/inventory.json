@@ -1,0 +1,975 @@
+[
+  {
+    "patch": "PATCH/1000-enable-package-patches-in-spec.patch.new",
+    "files": [
+      "grafana.spec"
+    ],
+    "test_files": []
+  },
+  {
+    "patch": "PATCH/1001-add-optional-mTLS-for-HTTPS-and-HTTP-2.patch.new",
+    "files": [
+      "conf/defaults.ini",
+      "pkg/api/http_server.go",
+      "pkg/api/http_server_mtls.go",
+      "pkg/api/http_server_mtls_test.go",
+      "pkg/api/http_server_test.go",
+      "pkg/setting/setting.go",
+      "pkg/setting/setting_mtls_test.go"
+    ],
+    "test_files": [
+      "pkg/api/http_server_mtls_test.go",
+      "pkg/api/http_server_test.go",
+      "pkg/setting/setting_mtls_test.go"
+    ]
+  },
+  {
+    "patch": "PATCH/1002-fix-go-mod-x-net-v0.61.0.patch.new",
+    "files": [
+      "go.mod",
+      "go.sum"
+    ],
+    "test_files": []
+  },
+  {
+    "patch": "PATCH/1003-fix-CVE-2026-17183.patch.new",
+    "files": [
+      "pkg/services/ngalert/accesscontrol/rules.go",
+      "pkg/services/ngalert/accesscontrol/rules_test.go"
+    ],
+    "test_files": [
+      "pkg/services/ngalert/accesscontrol/rules_test.go"
+    ]
+  },
+  {
+    "patch": "PATCH/1004-fix-CVE-2025-3415.patch.new",
+    "files": [
+      "pkg/services/ngalert/notifier/channels_config/available_channels.go",
+      "pkg/services/ngalert/notifier/alertmanager.go",
+      "pkg/services/ngalert/notifier/receivers.go"
+    ],
+    "test_files": []
+  },
+  {
+    "patch": "PATCH/1005-fix-CVE-2026-106472.patch.new",
+    "files": [
+      "pkg/tsdb/prometheus/resource/allowlist.go",
+      "pkg/tsdb/prometheus/resource/allowlist_test.go",
+      "pkg/tsdb/prometheus/resource/resource.go"
+    ],
+    "test_files": [
+      "pkg/tsdb/prometheus/resource/allowlist_test.go"
+    ]
+  },
+  {
+    "patch": "PATCH/1006-fix-CVE-2026-106475.patch.new",
+    "files": [
+      "pkg/tsdb/elasticsearch/elasticsearch.go"
+    ],
+    "test_files": []
+  },
+  {
+    "patch": "PATCH/1007-fix-CVE-2026-107365.patch.new",
+    "files": [
+      "pkg/tsdb/cloud-monitoring/resource_handler.go",
+      "pkg/tsdb/cloud-monitoring/resource_handler_test.go"
+    ],
+    "test_files": [
+      "pkg/tsdb/cloud-monitoring/resource_handler_test.go"
+    ]
+  },
+  {
+    "patch": "PATCH/1008-fix-CVE-2024-10452.patch.new",
+    "files": [
+      "pkg/api/org_invite.go"
+    ],
+    "test_files": []
+  },
+  {
+    "patch": "PATCH/1009-fix-CVE-2025-1088.patch.new",
+    "files": [
+      "public/app/features/dashboard-scene/serialization/transformSaveModelToScene.ts",
+      "public/app/features/dashboard/dashgrid/DashboardGrid.tsx"
+    ],
+    "test_files": []
+  },
+  {
+    "patch": "PATCH/1010-fix-CVE-2026-21720.patch.new",
+    "files": [
+      "pkg/api/api.go",
+      "pkg/api/avatar/avatar.go",
+      "pkg/api/avatar/avatar_test.go"
+    ],
+    "test_files": [
+      "pkg/api/avatar/avatar_test.go"
+    ]
+  },
+  {
+    "patch": "PATCH/1011-fix-CVE-2025-3454.patch.new",
+    "files": [
+      "pkg/api/pluginproxy/ds_proxy_test.go",
+      "pkg/api/pluginproxy/ds_proxy.go"
+    ],
+    "test_files": [
+      "pkg/api/pluginproxy/ds_proxy_test.go"
+    ]
+  },
+  {
+    "patch": "PATCH/1012-fix-CVE-2025-6023.patch.new",
+    "files": [
+      "pkg/api/static/static.go"
+    ],
+    "test_files": []
+  },
+  {
+    "patch": "PATCH/1013-fix-CVE-2026-10601-42129.patch.new",
+    "files": [
+      "pkg/tsdb/loki/loki.go",
+      "pkg/tsdb/tempo/trace.go",
+      "pkg/tsdb/tempo/trace_test.go"
+    ],
+    "test_files": [
+      "pkg/tsdb/tempo/trace_test.go"
+    ]
+  },
+  {
+    "patch": "PATCH/1014-fix-CVE-2026-14199.patch.new",
+    "files": [
+      "pkg/services/authn/clients/proxy.go",
+      "pkg/services/authn/clients/proxy_test.go"
+    ],
+    "test_files": [
+      "pkg/services/authn/clients/proxy_test.go"
+    ]
+  },
+  {
+    "patch": "PATCH/1015-fix-CVE-2026-21722.patch.new",
+    "files": [
+      "pkg/services/publicdashboards/service/query.go"
+    ],
+    "test_files": []
+  },
+  {
+    "patch": "PATCH/1016-fix-CVE-2026-21727.patch.new",
+    "files": [
+      "pkg/services/correlations/database.go"
+    ],
+    "test_files": []
+  },
+  {
+    "patch": "PATCH/1017-fix-CVE-2026-28376.patch.new",
+    "files": [
+      "pkg/services/live/pushhttp/push.go"
+    ],
+    "test_files": []
+  },
+  {
+    "patch": "PATCH/1018-fix-CVE-2026-28379.patch.new",
+    "files": [
+      "pkg/services/live/managedstream/runner.go"
+    ],
+    "test_files": []
+  },
+  {
+    "patch": "PATCH/1019-fix-CVE-2026-28383.patch.new",
+    "files": [
+      "pkg/api/plugin_resource.go",
+      "pkg/api/plugin_resource_test.go"
+    ],
+    "test_files": [
+      "pkg/api/plugin_resource_test.go"
+    ]
+  },
+  {
+    "patch": "PATCH/1020-fix-CVE-2026-33378.patch.new",
+    "files": [
+      "pkg/tsdb/grafana-postgresql-datasource/macros.go",
+      "pkg/tsdb/mssql/macros.go",
+      "pkg/tsdb/mysql/macros.go",
+      "pkg/tsdb/sqleng/resample.go",
+      "pkg/tsdb/sqleng/sql_engine.go"
+    ],
+    "test_files": []
+  },
+  {
+    "patch": "PATCH/1021-fix-CVE-2026-33381.patch.new",
+    "files": [
+      "pkg/services/accesscontrol/resourcepermissions/service.go"
+    ],
+    "test_files": []
+  },
+  {
+    "patch": "PATCH/1022-update-golang-x-text-0.41.0.patch.new",
+    "files": [
+      "go.mod",
+      "go.sum"
+    ],
+    "test_files": []
+  },
+  {
+    "patch": "PATCH/1023-update-cloudflare-circl-1.6.3.patch.new",
+    "files": [
+      "go.mod",
+      "go.sum"
+    ],
+    "test_files": []
+  },
+  {
+    "patch": "PATCH/1024-update-goxmldsig-1.6.1.patch.new",
+    "files": [
+      "go.mod",
+      "go.sum"
+    ],
+    "test_files": []
+  },
+  {
+    "patch": "PATCH/1025-update-x-crypto-0.59.0-go-github-v73.patch.new",
+    "files": [
+      "go.mod",
+      "go.sum",
+      "pkg/build/git/git.go",
+      "pkg/build/git/git_checks_test.go",
+      "pkg/build/git/git_issues_test.go"
+    ],
+    "test_files": [
+      "pkg/build/git/git_checks_test.go",
+      "pkg/build/git/git_issues_test.go"
+    ]
+  },
+  {
+    "patch": "PATCH/1026-update-go-jose-v4.1.9.patch.new",
+    "files": [
+      "pkg/extensions/main.go",
+      "pkg/login/social/connectors/azuread_oauth.go",
+      "pkg/login/social/connectors/azuread_oauth_test.go",
+      "pkg/login/social/connectors/google_oauth_test.go",
+      "pkg/login/social/connectors/okta_oauth.go",
+      "pkg/services/auth/id.go",
+      "pkg/services/auth/idimpl/service.go",
+      "pkg/services/auth/idimpl/signer.go",
+      "pkg/services/auth/jwt/auth.go",
+      "pkg/services/auth/jwt/auth_test.go",
+      "pkg/services/auth/jwt/key_sets.go",
+      "pkg/services/auth/jwt/rsa_keys_test.go",
+      "pkg/services/auth/jwt/signing_test.go",
+      "pkg/services/auth/jwt/validation.go",
+      "pkg/services/authn/authnimpl/sync/oauth_token_sync.go",
+      "pkg/services/authn/clients/ext_jwt.go",
+      "pkg/services/authn/clients/ext_jwt_test.go",
+      "pkg/services/extsvcauth/oauthserver/oasimpl/service.go",
+      "pkg/services/extsvcauth/oauthserver/store/database_test.go",
+      "pkg/services/signingkeys/signingkeys.go",
+      "pkg/services/signingkeys/signingkeysimpl/service.go",
+      "pkg/services/signingkeys/signingkeysimpl/service_test.go",
+      "pkg/services/signingkeys/signingkeystest/fake.go",
+      "pkg/services/signingkeys/signingkeystore/fake.go",
+      "pkg/services/signingkeys/signingkeystore/store.go",
+      "pkg/services/store/entity/server/service.go",
+      "go.mod",
+      "go.sum"
+    ],
+    "test_files": [
+      "pkg/login/social/connectors/azuread_oauth_test.go",
+      "pkg/login/social/connectors/google_oauth_test.go",
+      "pkg/services/auth/jwt/auth_test.go",
+      "pkg/services/auth/jwt/rsa_keys_test.go",
+      "pkg/services/auth/jwt/signing_test.go",
+      "pkg/services/authn/clients/ext_jwt_test.go",
+      "pkg/services/extsvcauth/oauthserver/store/database_test.go",
+      "pkg/services/signingkeys/signingkeysimpl/service_test.go"
+    ]
+  },
+  {
+    "patch": "PATCH/1027-update-go-deps-vendor.patch.new",
+    "files": [
+      "go.mod",
+      "go.sum"
+    ],
+    "test_files": []
+  },
+  {
+    "patch": "PATCH/1028-fix-CVE-2026-79656.patch.new",
+    "files": [
+      "pkg/login/social/connectors/generic_oauth.go",
+      "pkg/login/social/connectors/gitlab_oauth.go",
+      "pkg/login/social/connectors/google_oauth.go",
+      "pkg/login/social/connectors/social_base.go"
+    ],
+    "test_files": []
+  },
+  {
+    "patch": "PATCH/1029-fix-CVE-2026-93294.patch.new",
+    "files": [
+      "pkg/tsdb/azuremonitor/resource_allowlist.go",
+      "pkg/tsdb/azuremonitor/azuremonitor-resource-handler.go"
+    ],
+    "test_files": []
+  },
+  {
+    "patch": "PATCH/1030-fix-CVE-2026-88858.patch.new",
+    "files": [
+      "pkg/expr/mathexp/parse/node.go",
+      "pkg/expr/mathexp/parse/parse.go"
+    ],
+    "test_files": []
+  },
+  {
+    "patch": "PATCH/1031-fix-CVE-2026-88967.patch.new",
+    "files": [
+      "pkg/tsdb/azuremonitor/httpclient.go"
+    ],
+    "test_files": []
+  },
+  {
+    "patch": "PATCH/1032-fix-CVE-2026-28380.patch.new",
+    "files": [
+      "pkg/api/dashboard_snapshot.go"
+    ],
+    "test_files": []
+  },
+  {
+    "patch": "PATCH/1033-fix-CVE-2026-28374.patch.new",
+    "files": [
+      "pkg/api/accesscontrol.go"
+    ],
+    "test_files": []
+  },
+  {
+    "patch": "PATCH/1034-fix-CVE-2026-82014.patch.new",
+    "files": [
+      "pkg/api/preferences.go",
+      "pkg/api/preferences_test.go",
+      "pkg/services/preference/model.go",
+      "pkg/services/preference/preftest/fake.go"
+    ],
+    "test_files": [
+      "pkg/api/preferences_test.go"
+    ]
+  },
+  {
+    "patch": "PATCH/1035-fix-CVE-2026-102589.patch.new",
+    "files": [
+      "pkg/services/rendering/rendering.go"
+    ],
+    "test_files": []
+  },
+  {
+    "patch": "PATCH/1036-fix-CVE-2026-9703.patch.new",
+    "files": [
+      "pkg/api/pluginproxy/ds_proxy.go",
+      "public/app/plugins/datasource/loki/plugin.json"
+    ],
+    "test_files": []
+  },
+  {
+    "patch": "PATCH/1037-fix-CVE-2024-11741.patch.new",
+    "files": [
+      "pkg/services/ngalert/api/tooling/definitions/contact_points.go",
+      "pkg/services/ngalert/notifier/alertmanager.go",
+      "pkg/services/ngalert/notifier/channels_config/available_channels.go"
+    ],
+    "test_files": []
+  },
+  {
+    "patch": "PATCH/1038-vendor-patch-removed-backend-crypto.patch.new",
+    "files": [
+      "vendor/github.com/prometheus/exporter-toolkit/web/handler.go",
+      "vendor/github.com/prometheus/exporter-toolkit/web/tls_config.go",
+      "vendor/github.com/ProtonMail/go-crypto/openpgp/internal/algorithm/cipher.go",
+      "vendor/github.com/ProtonMail/go-crypto/openpgp/s2k/s2k.go",
+      "vendor/github.com/ProtonMail/go-crypto/openpgp/packet/symmetrically_encrypted_aead.go",
+      "vendor/github.com/ProtonMail/go-crypto/openpgp/read.go",
+      "vendor/github.com/google/s2a-go/internal/record/internal/aeadcrypter/chachapoly.go",
+      "vendor/github.com/google/s2a-go/internal/record/internal/halfconn/halfconn.go",
+      "vendor/github.com/google/s2a-go/internal/record/internal/halfconn/expander.go",
+      "vendor/github.com/Masterminds/sprig/v3/crypto.go",
+      "vendor/github.com/microsoft/go-mssqldb/integratedauth/ntlm/ntlm.go",
+      "vendor/github.com/Azure/azure-sdk-for-go/sdk/azidentity/client_certificate_credential.go",
+      "vendor/github.com/Azure/go-autorest/autorest/adal/persist.go",
+      "vendor/github.com/Azure/go-ntlmssp/nlmp.go",
+      "vendor/github.com/ory/fosite/hash_bcrypt.go",
+      "vendor/filippo.io/age/internal/stream/stream.go",
+      "vendor/filippo.io/age/primitives.go",
+      "vendor/filippo.io/age/scrypt.go",
+      "vendor/filippo.io/age/x25519.go",
+      "vendor/gopkg.in/square/go-jose.v2/asymmetric.go",
+      "vendor/gopkg.in/square/go-jose.v2/jwk.go",
+      "vendor/gopkg.in/square/go-jose.v2/signing.go",
+      "vendor/k8s.io/apiserver/pkg/storage/value/encrypt/envelope/envelope.go",
+      "vendor/k8s.io/apiserver/pkg/storage/value/encrypt/aes/aes_extended_nonce.go",
+      "vendor/k8s.io/apiserver/pkg/storage/value/encrypt/envelope/kmsv2/envelope.go",
+      "vendor/k8s.io/apiserver/pkg/storage/value/encrypt/secretbox/secretbox.go",
+      "vendor/k8s.io/apiserver/pkg/server/config.go"
+    ],
+    "test_files": []
+  },
+  {
+    "patch": "PATCH/1039-fix-CVE-2026-21723-template-limit.patch.new",
+    "files": [
+      "vendor/github.com/grafana/alerting/notify/templates.go",
+      "vendor/github.com/grafana/alerting/utils/limited_writer.go",
+      "vendor/modules.txt"
+    ],
+    "test_files": []
+  },
+  {
+    "patch": "PATCH/1040-vendor-fix-CVE-2024-8986-sdk-build-info.patch.new",
+    "files": [
+      "vendor/github.com/grafana/grafana-plugin-sdk-go/build/common.go",
+      "vendor/github.com/grafana/grafana-plugin-sdk-go/build/info.go"
+    ],
+    "test_files": []
+  },
+  {
+    "patch": "PATCH/1041-fix-jwt-v5-CVE-2025-30204.patch.new",
+    "files": [
+      "vendor/github.com/golang-jwt/jwt/v5/parser.go",
+      "vendor/github.com/golang-jwt/jwt/v5/cve_2025_30204_test.go"
+    ],
+    "test_files": [
+      "vendor/github.com/golang-jwt/jwt/v5/cve_2025_30204_test.go"
+    ]
+  },
+  {
+    "patch": "PATCH/1042-fix-CVE-2026-17033-alert-source-url.patch.new",
+    "files": [
+      "public/app/features/alerting/unified/components/alert-groups/AlertDetails.tsx",
+      "public/app/plugins/panel/alertGroups/AlertGroup.tsx"
+    ],
+    "test_files": []
+  },
+  {
+    "patch": "PATCH/1043-fix-CVE-2026-128085-otel-attribute-limit.patch.new",
+    "files": [
+      "vendor/go.opentelemetry.io/otel/sdk/trace/span.go",
+      "vendor/go.opentelemetry.io/otel/sdk/trace/security_truncate_test.go"
+    ],
+    "test_files": [
+      "vendor/go.opentelemetry.io/otel/sdk/trace/security_truncate_test.go"
+    ]
+  },
+  {
+    "patch": "PATCH/1044-fix-CVE-2026-81870-otel-config-log.patch.new",
+    "files": [
+      "vendor/go.opentelemetry.io/otel/sdk/trace/provider.go"
+    ],
+    "test_files": []
+  },
+  {
+    "patch": "PATCH/1045-fix-CVE-2026-128086-otel-lazy-baggage.patch.new",
+    "files": [
+      "vendor/go.opentelemetry.io/otel/baggage/baggage.go",
+      "vendor/go.opentelemetry.io/otel/internal/baggage/baggage.go",
+      "vendor/go.opentelemetry.io/otel/baggage/security_regression_test.go"
+    ],
+    "test_files": [
+      "vendor/go.opentelemetry.io/otel/baggage/security_regression_test.go"
+    ]
+  },
+  {
+    "patch": "PATCH/1046-limit-square-go-jose-v2-decompression.patch.new",
+    "files": [
+      "vendor/gopkg.in/square/go-jose.v2/encoding.go",
+      "vendor/gopkg.in/square/go-jose.v2/cve_2024_28180_test.go"
+    ],
+    "test_files": [
+      "vendor/gopkg.in/square/go-jose.v2/cve_2024_28180_test.go"
+    ]
+  },
+  {
+    "patch": "PATCH/1048-fix-avatar-request-hash-regression.patch.new",
+    "files": [
+      "pkg/api/avatar/avatar.go",
+      "pkg/api/avatar/avatar_request_test.go"
+    ],
+    "test_files": [
+      "pkg/api/avatar/avatar_request_test.go"
+    ]
+  },
+  {
+    "patch": "PATCH/1049-fix-CVE-2026-21722-fail-closed-time-range.patch.new",
+    "files": [
+      "pkg/services/publicdashboards/service/query.go",
+      "pkg/services/publicdashboards/service/annotations_time_security_test.go",
+      "pkg/services/publicdashboards/service/query_test.go"
+    ],
+    "test_files": [
+      "pkg/services/publicdashboards/service/annotations_time_security_test.go",
+      "pkg/services/publicdashboards/service/query_test.go"
+    ]
+  },
+  {
+    "patch": "PATCH/1050-fix-CVE-2025-12141-protect-retained-secret-destinations.patch.new",
+    "files": [
+      "pkg/services/ngalert/notifier/channels_config/protected_fields.go",
+      "pkg/services/ngalert/notifier/crypto.go",
+      "pkg/services/ngalert/provisioning/contactpoints.go",
+      "pkg/services/ngalert/notifier/channels_config/protected_fields_test.go"
+    ],
+    "test_files": [
+      "pkg/services/ngalert/notifier/channels_config/protected_fields_test.go"
+    ]
+  },
+  {
+    "patch": "PATCH/1051-fix-legacy-DingDing-VictorOps-secret-URLs.patch.new",
+    "files": [
+      "pkg/services/ngalert/notifier/crypto.go",
+      "pkg/services/ngalert/notifier/alertmanager_config.go",
+      "pkg/services/ngalert/provisioning/contactpoints.go",
+      "pkg/services/ngalert/notifier/legacy_receiver_urls_test.go"
+    ],
+    "test_files": [
+      "pkg/services/ngalert/notifier/legacy_receiver_urls_test.go"
+    ]
+  },
+  {
+    "patch": "PATCH/1052-fix-GO-2026-6278-websocket-mask.patch.new",
+    "files": [
+      "vendor/github.com/gorilla/websocket/conn.go"
+    ],
+    "test_files": []
+  },
+  {
+    "patch": "PATCH/2000.SAST-pkg.api.login.go.patch.new",
+    "files": [
+      "pkg/api/login.go"
+    ],
+    "test_files": []
+  },
+  {
+    "patch": "PATCH/2001.SAST-pkg.cmd.grafana-cli.commands.conflict_user_command.go.patch.new",
+    "files": [
+      "pkg/cmd/grafana-cli/commands/conflict_user_command.go"
+    ],
+    "test_files": []
+  },
+  {
+    "patch": "PATCH/2002.SAST-pkg.expr.mathexp.reduce.go.patch.new",
+    "files": [
+      "pkg/expr/mathexp/reduce.go"
+    ],
+    "test_files": []
+  },
+  {
+    "patch": "PATCH/2003.SAST-pkg.infra.metrics.service.go.patch.new",
+    "files": [
+      "pkg/infra/metrics/service.go"
+    ],
+    "test_files": []
+  },
+  {
+    "patch": "PATCH/2004.SAST-pkg.middleware.recovery.go.patch.new",
+    "files": [
+      "pkg/middleware/recovery.go"
+    ],
+    "test_files": []
+  },
+  {
+    "patch": "PATCH/2005.SAST-pkg.services.dashboards.models.go.patch.new",
+    "files": [
+      "pkg/services/dashboards/models.go"
+    ],
+    "test_files": []
+  },
+  {
+    "patch": "PATCH/2006.SAST-pkg.services.ldap.settings.go.patch.new",
+    "files": [
+      "pkg/services/ldap/settings.go"
+    ],
+    "test_files": []
+  },
+  {
+    "patch": "PATCH/2007.SAST-pkg.services.ngalert.api.tooling.definitions.alertmanager.go.patch.new",
+    "files": [
+      "pkg/services/ngalert/api/tooling/definitions/alertmanager.go"
+    ],
+    "test_files": []
+  },
+  {
+    "patch": "PATCH/2008.SAST-pkg.tsdb.azuremonitor.azuremonitor.go.patch.new",
+    "files": [
+      "pkg/tsdb/azuremonitor/azuremonitor.go"
+    ],
+    "test_files": []
+  },
+  {
+    "patch": "PATCH/2009.SAST-pkg.tsdb.azuremonitor.loganalytics.azure-log-analytics-datasource.go.patch.new",
+    "files": [
+      "pkg/tsdb/azuremonitor/loganalytics/azure-log-analytics-datasource.go"
+    ],
+    "test_files": []
+  },
+  {
+    "patch": "PATCH/2010.SAST-pkg.tsdb.azuremonitor.metrics.migrations.go.patch.new",
+    "files": [
+      "pkg/tsdb/azuremonitor/metrics/migrations.go"
+    ],
+    "test_files": []
+  },
+  {
+    "patch": "PATCH/2011.SAST-pkg.tsdb.azuremonitor.metrics.url-builder.go.patch.new",
+    "files": [
+      "pkg/tsdb/azuremonitor/metrics/url-builder.go"
+    ],
+    "test_files": []
+  },
+  {
+    "patch": "PATCH/2012.SAST-pkg.tsdb.influxdb.influxql.converter.converter.go.patch.new",
+    "files": [
+      "pkg/tsdb/influxdb/influxql/converter/converter.go"
+    ],
+    "test_files": []
+  },
+  {
+    "patch": "PATCH/2013.SAST-node-gyp-cmake-external-objects.patch.new",
+    "files": [
+      ".yarn/unplugged/node-gyp-npm-8.3.0-11e93b166f/node_modules/node-gyp/gyp/pylib/gyp/generator/cmake.py",
+      ".yarn/unplugged/node-gyp-npm-8.3.0-11e93b166f/node_modules/node-gyp/test/test-sast-cmake.py",
+      ".yarn/unplugged/node-gyp-npm-9.0.0-0eccfca4d1/node_modules/node-gyp/gyp/pylib/gyp/generator/cmake.py",
+      ".yarn/unplugged/node-gyp-npm-9.0.0-0eccfca4d1/node_modules/node-gyp/test/test-sast-cmake.py"
+    ],
+    "test_files": []
+  },
+  {
+    "patch": "PATCH/2014.SAST-vendor-runtime-errors.patch.new",
+    "files": [
+      "vendor/github.com/klauspost/cpuid/v2/cpuid.go",
+      "vendor/github.com/cristalhq/jwt/v4/algo_es.go",
+      "vendor/github.com/lib/pq/conn.go",
+      "vendor/github.com/antlr/antlr4/runtime/Go/antlr/v4/parser_atn_simulator.go",
+      "vendor/github.com/jmespath/go-jmespath/lexer.go",
+      "vendor/github.com/Azure/azure-sdk-for-go/sdk/keyvault/internal/challenge_policy.go",
+      "vendor/github.com/go-openapi/analysis/mixin.go",
+      "vendor/github.com/go-openapi/analysis/internal/flatten/replace/replace.go",
+      "vendor/github.com/grafana/gofpdf/spotcolor.go",
+      "vendor/github.com/emicklei/proto/range.go",
+      "vendor/github.com/jmespath/go-jmespath/boundary_sast_test.go",
+      "vendor/github.com/lib/pq/deadline_leak_sast_test.go",
+      "vendor/github.com/cristalhq/jwt/v4/sign_error_sast_test.go",
+      "vendor/github.com/grafana/gofpdf/spotcolor_sast_test.go",
+      "vendor/github.com/go-openapi/analysis/mixin_sast_test.go",
+      "vendor/github.com/go-openapi/analysis/internal/flatten/replace/replace_sast_test.go",
+      "vendor/github.com/klauspost/cpuid/v2/unified_cache_sast_test.go",
+      "vendor/github.com/Azure/azure-sdk-for-go/sdk/keyvault/internal/challenge_sast_test.go",
+      "vendor/github.com/antlr/antlr4/runtime/Go/antlr/v4/tokenname_sast_test.go",
+      "vendor/github.com/emicklei/proto/range_sast_test.go",
+      "vendor/github.com/klauspost/compress/zstd/enc_base.go"
+    ],
+    "test_files": [
+      "vendor/github.com/jmespath/go-jmespath/boundary_sast_test.go",
+      "vendor/github.com/lib/pq/deadline_leak_sast_test.go",
+      "vendor/github.com/cristalhq/jwt/v4/sign_error_sast_test.go",
+      "vendor/github.com/grafana/gofpdf/spotcolor_sast_test.go",
+      "vendor/github.com/go-openapi/analysis/mixin_sast_test.go",
+      "vendor/github.com/go-openapi/analysis/internal/flatten/replace/replace_sast_test.go",
+      "vendor/github.com/klauspost/cpuid/v2/unified_cache_sast_test.go",
+      "vendor/github.com/Azure/azure-sdk-for-go/sdk/keyvault/internal/challenge_sast_test.go",
+      "vendor/github.com/antlr/antlr4/runtime/Go/antlr/v4/tokenname_sast_test.go",
+      "vendor/github.com/emicklei/proto/range_sast_test.go"
+    ]
+  },
+  {
+    "patch": "PATCH/2015.SAST-firstparty-runtime-errors.patch.new",
+    "files": [
+      "pkg/tsdb/azuremonitor/metrics/azuremonitor-datasource.go",
+      "pkg/api/frontendsettings.go",
+      "pkg/api/login.go",
+      "pkg/tsdb/grafana-testdata-datasource/usa_stats.go",
+      "pkg/services/store/entity/server/service.go",
+      "pkg/api/frontendlogging/grafana_javascript_agent_payload.go",
+      "pkg/tsdb/loki/healthcheck.go",
+      "pkg/services/extsvcauth/registry/service.go",
+      "pkg/tsdb/azuremonitor/metrics/sast_query_model_test.go",
+      "pkg/tsdb/grafana-testdata-datasource/sast_empty_usa_test.go",
+      "pkg/services/store/entity/server/sast_metadata_test.go",
+      "pkg/login/social/connectors/gitlab_oauth.go",
+      "pkg/cmd/grafana-cli/commands/upgrade_all_command.go",
+      "pkg/expr/graph.go",
+      "pkg/tsdb/influxdb/influxql/converter/converter.go",
+      "pkg/services/alerting/conditions/query.go",
+      "pkg/services/alerting/extractor.go",
+      "pkg/api/index.go",
+      "pkg/components/imguploader/webdavuploader.go",
+      "pkg/cmd/grafana-cli/commands/sast_upgrade_test.go",
+      "pkg/expr/sast_nil_request_test.go",
+      "pkg/tsdb/influxdb/influxql/converter/sast_missing_results_test.go",
+      "pkg/services/alerting/conditions/sast_query_params_test.go",
+      "pkg/components/imguploader/sast_webdav_test.go",
+      "pkg/login/social/connectors/gitlab_oauth_test.go",
+      "pkg/login/social/socialimpl/support_bundle.go",
+      "pkg/services/accesscontrol/accesscontrol.go",
+      "pkg/services/accesscontrol/api/api.go",
+      "pkg/services/ngalert/api/api_provisioning.go",
+      "pkg/login/social/socialimpl/sast_healthcheck_test.go",
+      "pkg/services/live/live.go",
+      "pkg/tsdb/influxdb/influxql/buffered/response_parser.go",
+      "pkg/services/serviceaccounts/secretscan/service.go",
+      "pkg/tsdb/cloudwatch/cloudwatch.go",
+      "pkg/tsdb/influxdb/influxql/buffered/sast_invalid_response_test.go",
+      "pkg/infra/log/term/terminal_logger.go",
+      "pkg/api/dashboard.go",
+      "pkg/expr/service.go",
+      "pkg/tsdb/elasticsearch/response_parser.go",
+      "pkg/tsdb/elasticsearch/sast_top_metrics_test.go"
+    ],
+    "test_files": [
+      "pkg/tsdb/azuremonitor/metrics/sast_query_model_test.go",
+      "pkg/tsdb/grafana-testdata-datasource/sast_empty_usa_test.go",
+      "pkg/services/store/entity/server/sast_metadata_test.go",
+      "pkg/cmd/grafana-cli/commands/sast_upgrade_test.go",
+      "pkg/expr/sast_nil_request_test.go",
+      "pkg/tsdb/influxdb/influxql/converter/sast_missing_results_test.go",
+      "pkg/services/alerting/conditions/sast_query_params_test.go",
+      "pkg/components/imguploader/sast_webdav_test.go",
+      "pkg/login/social/connectors/gitlab_oauth_test.go",
+      "pkg/login/social/socialimpl/sast_healthcheck_test.go",
+      "pkg/tsdb/influxdb/influxql/buffered/sast_invalid_response_test.go",
+      "pkg/tsdb/elasticsearch/sast_top_metrics_test.go"
+    ]
+  },
+  {
+    "patch": "PATCH/2016.SAST-firstparty-validation-and-time-ranges.patch.new",
+    "files": [
+      "pkg/api/response/response.go",
+      "pkg/api/response/sast_download_filename_test.go",
+      "pkg/services/ngalert/state/manager.go",
+      "pkg/services/ngalert/state/sast_missing_rule_test.go",
+      "pkg/services/publicdashboards/service/query.go",
+      "pkg/services/publicdashboards/service/query_test.go",
+      "pkg/services/publicdashboards/service/sast_invalid_dashboard_time_test.go",
+      "pkg/tsdb/cloudwatch/response_parser.go",
+      "pkg/tsdb/cloudwatch/sast_unknown_response_test.go",
+      "pkg/tsdb/grafana-testdata-datasource/sims/engine.go",
+      "pkg/tsdb/grafana-testdata-datasource/sims/sast_invalid_state_test.go"
+    ],
+    "test_files": [
+      "pkg/api/response/sast_download_filename_test.go",
+      "pkg/services/ngalert/state/sast_missing_rule_test.go",
+      "pkg/services/publicdashboards/service/query_test.go",
+      "pkg/services/publicdashboards/service/sast_invalid_dashboard_time_test.go",
+      "pkg/tsdb/cloudwatch/sast_unknown_response_test.go",
+      "pkg/tsdb/grafana-testdata-datasource/sims/sast_invalid_state_test.go"
+    ]
+  },
+  {
+    "patch": "PATCH/2017.SAST-vendor-result-validation.patch.new",
+    "files": [
+      "vendor/github.com/apache/arrow/go/v13/arrow/ipc/metadata.go",
+      "vendor/cuelang.org/go/cue/path.go",
+      "vendor/cuelang.org/go/internal/core/convert/go.go",
+      "vendor/cuelang.org/go/cue/types.go",
+      "vendor/cuelang.org/go/internal/internal.go",
+      "vendor/github.com/golang-jwt/jwt/v4/map_claims.go",
+      "vendor/k8s.io/apiserver/pkg/server/routes/openapi.go",
+      "vendor/xorm.io/xorm/statement.go",
+      "vendor/xorm.io/xorm/session_update.go",
+      "vendor/github.com/blugelabs/bluge/index/writer.go",
+      "vendor/k8s.io/apiserver/pkg/server/genericapiserver.go",
+      "vendor/cuelang.org/go/internal/core/convert/go.go"
+    ],
+    "test_files": []
+  },
+  {
+    "patch": "PATCH/2019.SAST-remove-redundant-error-checks.patch.new",
+    "files": [
+      "pkg/api/http_server.go",
+      "pkg/services/ldap/settings.go",
+      "pkg/services/librarypanels/librarypanels.go",
+      "pkg/services/ngalert/migration/store/database.go",
+      "pkg/services/pluginsintegration/angularinspector/angularinspector.go",
+      "pkg/tsdb/azuremonitor/loganalytics/azure-log-analytics-datasource.go",
+      "pkg/tsdb/influxdb/influxql/converter/converter.go",
+      "pkg/util/converter/prom.go"
+    ],
+    "test_files": []
+  },
+  {
+    "patch": "PATCH/2020.SAST-prometheus-wal-decode-error.patch.new",
+    "files": [
+      "vendor/github.com/prometheus/prometheus/tsdb/wal.go"
+    ],
+    "test_files": []
+  },
+  {
+    "patch": "SOURCES/0001-update-grafana-cli-script-with-distro-specific-paths.patch",
+    "files": [
+      "packaging/wrappers/grafana-cli"
+    ],
+    "test_files": []
+  },
+  {
+    "patch": "SOURCES/0002-add-manpages.patch",
+    "files": [
+      "docs/man/man1/grafana-cli.1",
+      "docs/man/man1/grafana-server.1"
+    ],
+    "test_files": []
+  },
+  {
+    "patch": "SOURCES/0003-update-default-configuration.patch",
+    "files": [
+      "conf/defaults.ini",
+      "conf/sample.ini"
+    ],
+    "test_files": []
+  },
+  {
+    "patch": "SOURCES/0004-remove-unused-backend-dependencies.patch",
+    "files": [
+      "go.mod",
+      "go.sum",
+      "pkg/extensions/main.go"
+    ],
+    "test_files": []
+  },
+  {
+    "patch": "SOURCES/0005-remove-unused-frontend-crypto.patch",
+    "files": [
+      "package.json",
+      "yarn.lock"
+    ],
+    "test_files": []
+  },
+  {
+    "patch": "SOURCES/0006-skip-marketplace-plugin-install-test.patch",
+    "files": [
+      "pkg/tests/api/plugins/api_plugins_test.go"
+    ],
+    "test_files": [
+      "pkg/tests/api/plugins/api_plugins_test.go"
+    ]
+  },
+  {
+    "patch": "SOURCES/0007-redact-weak-ciphers.patch",
+    "files": [
+      "pkg/api/http_server.go"
+    ],
+    "test_files": []
+  },
+  {
+    "patch": "SOURCES/0008-replace-faulty-slices-sort.patch",
+    "files": [
+      "pkg/services/sqlstore/migrator/dialect.go"
+    ],
+    "test_files": []
+  },
+  {
+    "patch": "SOURCES/0009-update-wrappers-and-systemd-with-distro-paths.patch",
+    "files": [
+      "packaging/rpm/systemd/grafana-server.service",
+      "packaging/wrappers/grafana",
+      "packaging/wrappers/grafana-server"
+    ],
+    "test_files": []
+  },
+  {
+    "patch": "SOURCES/0010-remove-bcrypt-references.patch",
+    "files": [
+      "pkg/services/extsvcauth/oauthserver/oasimpl/service.go"
+    ],
+    "test_files": []
+  },
+  {
+    "patch": "SOURCES/0011-fix-dompurify-CVE.patch",
+    "files": [
+      "package.json",
+      "packages/grafana-data/package.json",
+      "yarn.lock"
+    ],
+    "test_files": []
+  },
+  {
+    "patch": "SOURCES/0012-fix-jwt-CVE.patch",
+    "files": [
+      "go.mod",
+      "go.sum"
+    ],
+    "test_files": []
+  },
+  {
+    "patch": "SOURCES/0013-fix-CVE-2025-4123.patch",
+    "files": [
+      "conf/defaults.ini",
+      "conf/sample.ini"
+    ],
+    "test_files": []
+  },
+  {
+    "patch": "SOURCES/0014-Fix-CVE-2026-21721.patch",
+    "files": [
+      "pkg/api/api.go"
+    ],
+    "test_files": []
+  },
+  {
+    "patch": "SOURCES/0015-Fix-CVE-2026-27877.patch",
+    "files": [
+      "pkg/api/frontendsettings.go",
+      "pkg/services/store/kind/dashboard/dashboard.go",
+      "pkg/services/store/kind/dashboard/ds_lookup.go"
+    ],
+    "test_files": []
+  },
+  {
+    "patch": "SOURCES/0016-fix-x-net-CVE.patch",
+    "files": [
+      ".bingo/wire.mod",
+      ".bingo/wire.sum",
+      "go.mod",
+      "go.sum"
+    ],
+    "test_files": []
+  },
+  {
+    "patch": "SOURCES/0017-fix-CVE-2026-42127.patch",
+    "files": [
+      "pkg/services/publicdashboards/api/api.go",
+      "pkg/services/publicdashboards/api/query.go",
+      "pkg/services/publicdashboards/api/query_test.go",
+      "pkg/web/binding.go",
+      "pkg/web/binding_test.go"
+    ],
+    "test_files": [
+      "pkg/services/publicdashboards/api/query_test.go",
+      "pkg/web/binding_test.go"
+    ]
+  },
+  {
+    "patch": "SOURCES/0018-fix-CVE-2026-33376.patch",
+    "files": [
+      "pkg/services/authn/clients/proxy.go"
+    ],
+    "test_files": []
+  },
+  {
+    "patch": "SOURCES/0019-fix-CVE-2026-33377.patch",
+    "files": [
+      "pkg/services/dashboards/service/dashboard_service.go"
+    ],
+    "test_files": []
+  },
+  {
+    "patch": "SOURCES/0020-fix-CVE-2026-8609.patch",
+    "files": [
+      "pkg/services/authn/authnimpl/service.go"
+    ],
+    "test_files": []
+  },
+  {
+    "patch": "SOURCES/0021-fix-CVE-2026-33382.patch",
+    "files": [
+      "pkg/api/login.go",
+      "pkg/api/org_invite.go",
+      "pkg/api/password.go",
+      "pkg/api/signup.go"
+    ],
+    "test_files": []
+  },
+  {
+    "patch": "SOURCES/1003-vendor-skip-goldenfiles-tests.patch",
+    "files": [
+      "vendor/github.com/grafana/grafana-plugin-sdk-go/experimental/golden_response_checker.go"
+    ],
+    "test_files": []
+  }
+]

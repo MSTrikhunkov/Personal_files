@@ -1,0 +1,38 @@
+From 508dbf3ea310a431d41ac0301582e708d13360ae Mon Sep 17 00:00:00 2001
+From: Aleksandr Lazorin <lazorin.a.s@sbertech.ru>
+Date: Wed, 18 Nov 2026 11:41:14 +0000
+Subject: [PATCH] pkg.api.login.go
+
+---
+ pkg/api/login.go | 7 ++++++-
+ 1 file changed, 6 insertions(+), 1 deletion(-)
+
+diff --git a/pkg/api/login.go b/pkg/api/login.go
+index 80884c99..6ea5b007 100644
+--- a/pkg/api/login.go
++++ b/pkg/api/login.go
+@@ -353,15 +353,20 @@ func (hs *HTTPServer) redirectURLWithErrorCookie(c *contextmodel.ReqContext, err
+ 	setCookie := true
+ 	if hs.Features.IsEnabled(c.Req.Context(), featuremgmt.FlagIndividualCookiePreferences) {
+ 		var userID int64
++		// https://svace-slo.prod.sbt/r/01a17dac-506e-7eb3-b0c8-19f2de2ae752
++		var orgID int64
+ 		if c.SignedInUser != nil && !c.SignedInUser.IsNil() {
+ 			var errID error
+ 			userID, errID = identity.UserIdentifier(c.SignedInUser.GetNamespacedID())
+ 			if errID != nil {
+ 				hs.log.Error("failed to retrieve user ID", "error", errID)
+ 			}
++			// https://svace-slo.prod.sbt/r/01a17dac-506e-7eb3-b0c8-19f2de2ae752
++			orgID = c.SignedInUser.GetOrgID()
+ 		}
+ 
+-		prefsQuery := pref.GetPreferenceWithDefaultsQuery{UserID: userID, OrgID: c.SignedInUser.GetOrgID(), Teams: c.Teams}
++		// https://svace-slo.prod.sbt/r/01a17dac-506e-7eb3-b0c8-19f2de2ae752
++		prefsQuery := pref.GetPreferenceWithDefaultsQuery{UserID: userID, OrgID: orgID, Teams: c.Teams}
+ 		prefs, err := hs.preferenceService.GetWithDefaults(c.Req.Context(), &prefsQuery)
+ 		if err != nil {
+ 			c.Redirect(hs.Cfg.AppSubURL + "/login")
+-- 
+2.47.3
+

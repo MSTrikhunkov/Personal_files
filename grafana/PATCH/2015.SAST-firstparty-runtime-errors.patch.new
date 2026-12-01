@@ -1,0 +1,691 @@
+--- a/pkg/tsdb/azuremonitor/metrics/azuremonitor-datasource.go
++++ b/pkg/tsdb/azuremonitor/metrics/azuremonitor-datasource.go
+@@ -80,6 +80,9 @@
+ 		}
+ 
+ 		azJSONModel := queryJSONModel.AzureMonitor
++		if azJSONModel == nil {
++			return nil, fmt.Errorf("missing Azure Monitor query model")
++		}
+ 		// Legacy: If only MetricDefinition is set, use it as namespace
+ 		if azJSONModel.MetricDefinition != nil && *azJSONModel.MetricDefinition != "" &&
+ 			azJSONModel.MetricNamespace != nil && *azJSONModel.MetricNamespace == "" {
+--- a/pkg/api/frontendsettings.go
++++ b/pkg/api/frontendsettings.go
+@@ -412,7 +412,7 @@
+ 
+ 		if ds.Type == datasources.DS_PROMETHEUS {
+ 			// add unproxied server URL for link to Prometheus web UI
+-			ds.JsonData.Set("directUrl", ds.URL)
++			dsDTO.JSONData["directUrl"] = ds.URL
+ 		}
+ 
+ 		dataSources[ds.Name] = dsDTO
+--- a/pkg/api/login.go
++++ b/pkg/api/login.go
+@@ -369,7 +369,7 @@
+ 		prefsQuery := pref.GetPreferenceWithDefaultsQuery{UserID: userID, OrgID: orgID, Teams: c.Teams}
+ 		prefs, err := hs.preferenceService.GetWithDefaults(c.Req.Context(), &prefsQuery)
+ 		if err != nil {
+-			c.Redirect(hs.Cfg.AppSubURL + "/login")
++			return hs.Cfg.AppSubURL + "/login"
+ 		}
+ 		setCookie = prefs.Cookies("functional")
+ 	}
+--- a/pkg/tsdb/grafana-testdata-datasource/usa_stats.go
++++ b/pkg/tsdb/grafana-testdata-datasource/usa_stats.go
+@@ -150,7 +150,7 @@
+ 	}
+ 
+ 	// Stick them next to eachother
+-	if wide {
++	if wide && len(dr.Frames) > 0 {
+ 		wideFrame := data.NewFrame("", dr.Frames[0].Fields[0])
+ 		for _, frame := range dr.Frames {
+ 			field := frame.Fields[1]
+--- a/pkg/services/store/entity/server/service.go
++++ b/pkg/services/store/entity/server/service.go
+@@ -67,6 +67,12 @@
+ 		return nil, fmt.Errorf("no metadata found")
+ 	}
+ 
++	for _, key := range []string{"grafana-login", "grafana-userid", "grafana-orgid", "grafana-idtoken"} {
++		if len(md.Get(key)) == 0 {
++			return nil, fmt.Errorf("missing %s in context", key)
++		}
++	}
++
+ 	// TODO: use id token instead of these fields
+ 	login := md.Get("grafana-login")[0]
+ 	if login == "" {
+--- a/pkg/api/frontendlogging/grafana_javascript_agent_payload.go
++++ b/pkg/api/frontendlogging/grafana_javascript_agent_payload.go
+@@ -196,7 +196,7 @@
+ 		KeyValAdd(kv, "timestamp", s.StartTimestamp().AsTime().String())
+ 	}
+ 	if s.EndTimestamp() > 0 {
+-		KeyValAdd(kv, "end_timestamp", s.StartTimestamp().AsTime().String())
++		KeyValAdd(kv, "end_timestamp", s.EndTimestamp().AsTime().String())
+ 	}
+ 	KeyValAdd(kv, "kind", "span")
+ 	KeyValAdd(kv, "traceID", traceIDHex)
+--- a/pkg/tsdb/loki/healthcheck.go
++++ b/pkg/tsdb/loki/healthcheck.go
+@@ -77,7 +77,7 @@
+ 
+ 	fieldValueLen := resp.Responses[refID].Frames[0].Fields[0].Len()
+ 	if fieldValueLen != 1 {
+-		return getHealthCheckMessage(fmt.Errorf("invalid dataframe field value length, expected %d got %d", 1, fieldLen), logger)
++		return getHealthCheckMessage(fmt.Errorf("invalid dataframe field value length, expected %d got %d", 1, fieldValueLen), logger)
+ 	}
+ 
+ 	rspValue := resp.Responses[refID].Frames[0].Fields[1].At(0).(float64)
+--- a/pkg/services/extsvcauth/registry/service.go
++++ b/pkg/services/extsvcauth/registry/service.go
+@@ -123,7 +123,7 @@
+ 		return r.saReg.RemoveExternalService(ctx, name)
+ 	case extsvcauth.OAuth2Server:
+ 		if !r.features.IsEnabled(ctx, featuremgmt.FlagExternalServiceAuth) {
+-			r.logger.Debug("Skipping External Service removal, flag disabled", "service", name, "flag", featuremgmt.FlagExternalServiceAccounts)
++			r.logger.Debug("Skipping External Service removal, flag disabled", "service", name, "flag", featuremgmt.FlagExternalServiceAuth)
+ 			return nil
+ 		}
+ 		r.logger.Debug("Routing External Service removal to the OAuth2Server", "service", name)
+--- /dev/null
++++ b/pkg/tsdb/azuremonitor/metrics/sast_query_model_test.go
+@@ -0,0 +1,16 @@
++package metrics
++
++import (
++	"github.com/grafana/grafana-plugin-sdk-go/backend"
++	"github.com/grafana/grafana/pkg/tsdb/azuremonitor/types"
++	"testing"
++)
++
++func TestSASTMissingAzureMonitorModel(t *testing.T) {
++	for _, raw := range []string{`{}`, `{"azureMonitor":null}`} {
++		_, err := (&AzureMonitorDatasource{}).buildQueries([]backend.DataQuery{{JSON: []byte(raw)}}, types.DatasourceInfo{})
++		if err == nil {
++			t.Fatalf("expected validation error for %s", raw)
++		}
++	}
++}
+--- /dev/null
++++ b/pkg/tsdb/grafana-testdata-datasource/sast_empty_usa_test.go
+@@ -0,0 +1,12 @@
++package testdatasource
++
++import "testing"
++
++func TestSASTEmptyWideUSA(t *testing.T) {
++	for _, q := range []usaQuery{{}, {Fields: []string{"population"}}, {States: []string{"CA"}}} {
++		r := getStateValueAsTimeseries(q, true)
++		if len(r.Frames) != 0 {
++			t.Fatalf("expected no frames, got %d", len(r.Frames))
++		}
++	}
++}
+--- /dev/null
++++ b/pkg/services/store/entity/server/sast_metadata_test.go
+@@ -0,0 +1,19 @@
++package server
++
++import (
++	"context"
++	"google.golang.org/grpc/metadata"
++	"testing"
++)
++
++func TestSASTMissingIdentityMetadata(t *testing.T) {
++	keys := []string{"grafana-login", "grafana-userid", "grafana-orgid", "grafana-idtoken"}
++	for _, missing := range keys {
++		md := metadata.Pairs("grafana-login", "user", "grafana-userid", "1", "grafana-orgid", "1", "grafana-idtoken", "token")
++		md.Delete(missing)
++		_, err := (&Authenticator{}).Authenticate(metadata.NewIncomingContext(context.Background(), md))
++		if err == nil {
++			t.Fatalf("expected error for missing %s", missing)
++		}
++	}
++}
+--- a/pkg/login/social/connectors/gitlab_oauth.go
++++ b/pkg/login/social/connectors/gitlab_oauth.go
+@@ -128,7 +128,7 @@
+ 		foundSize, err := strconv.Atoi(respSizeString)
+ 		if err != nil {
+ 			s.log.Warn("Error parsing X-Total header from GitLab API", "err", err)
+-		} else {
++		} else if foundSize >= 0 && foundSize <= groupPerPage {
+ 			respSize = foundSize
+ 		}
+ 	}
+--- a/pkg/cmd/grafana-cli/commands/upgrade_all_command.go
++++ b/pkg/cmd/grafana-cli/commands/upgrade_all_command.go
+@@ -23,6 +23,9 @@
+ 	}
+ 
+ 	latest := latestSupportedVersion(remote)
++	if latest == nil {
++		return false
++	}
+ 	latestVersion, err := version.NewVersion(latest.Version)
+ 	if err != nil {
+ 		return false
+--- a/pkg/expr/graph.go
++++ b/pkg/expr/graph.go
+@@ -124,6 +124,9 @@
+ // BuildPipeline builds a graph of the nodes, and returns the nodes in an
+ // executable order.
+ func (s *Service) buildPipeline(req *Request) (DataPipeline, error) {
++	if req == nil {
++		return nil, fmt.Errorf("missing expression request")
++	}
+ 	if req != nil && len(req.Headers) == 0 {
+ 		req.Headers = map[string]string{}
+ 	}
+--- a/pkg/tsdb/influxdb/influxql/converter/converter.go
++++ b/pkg/tsdb/influxdb/influxql/converter/converter.go
+@@ -48,6 +48,9 @@
+ 		}
+ 	}
+ 
++	if rsp == nil {
++		return rspErr(fmt.Errorf("missing results in InfluxDB response"))
++	}
+ 	return rsp
+ }
+ 
+@@ -116,7 +119,7 @@
+ 				if err != nil {
+ 					return rspErr(err)
+ 				}
+-				if columns[0] == "time" {
++				if len(columns) > 0 && columns[0] == "time" {
+ 					hasTimeColumn = true
+ 				}
+ 			case "values":
+@@ -137,6 +140,18 @@
+ 					return rspErr(err)
+ 				}
+ 				fmt.Printf("[Series] unsupported key: %s / %v\n", l1Field, v)
++			}
++		}
++
++		if len(valueFields) == 0 {
++			continue
++		}
++		if len(valueFields) != len(columns) {
++			return rspErr(fmt.Errorf("InfluxDB value fields do not match columns"))
++		}
++		for _, field := range valueFields {
++			if field == nil {
++				return rspErr(fmt.Errorf("missing InfluxDB value field"))
+ 			}
+ 		}
+ 
+--- a/pkg/services/alerting/conditions/query.go
++++ b/pkg/services/alerting/conditions/query.go
+@@ -292,8 +292,17 @@
+ 	queryJSON := model.Get("query")
+ 
+ 	condition.Query.Model = queryJSON.Get("model")
+-	condition.Query.From = queryJSON.Get("params").MustArray()[1].(string)
+-	condition.Query.To = queryJSON.Get("params").MustArray()[2].(string)
++	params := queryJSON.Get("params").MustArray()
++	if len(params) < 3 {
++		return nil, fmt.Errorf("query condition requires three parameters")
++	}
++	from, fromOK := params[1].(string)
++	to, toOK := params[2].(string)
++	if !fromOK || !toOK {
++		return nil, fmt.Errorf("query time range parameters must be strings")
++	}
++	condition.Query.From = from
++	condition.Query.To = to
+ 
+ 	if err := validateFromValue(condition.Query.From); err != nil {
+ 		return nil, err
+--- a/pkg/services/alerting/extractor.go
++++ b/pkg/services/alerting/extractor.go
+@@ -192,7 +192,14 @@
+ 			jsonCondition := simplejson.NewFromAny(condition)
+ 
+ 			jsonQuery := jsonCondition.Get("query")
+-			queryRefID := jsonQuery.Get("params").MustArray()[0].(string)
++			params := jsonQuery.Get("params").MustArray()
++			if len(params) == 0 {
++				return nil, fmt.Errorf("alert query requires a reference ID")
++			}
++			queryRefID, ok := params[0].(string)
++			if !ok {
++				return nil, fmt.Errorf("alert query reference ID must be a string")
++			}
+ 			panelQuery := findPanelQueryByRefID(panel, queryRefID)
+ 
+ 			if panelQuery == nil {
+--- a/pkg/api/index.go
++++ b/pkg/api/index.go
+@@ -259,5 +259,8 @@
+ 		}
+ 	}
+ 
+-	return pref.GetThemeByID(hs.Cfg.DefaultTheme)
+-}
++	if theme := pref.GetThemeByID(hs.Cfg.DefaultTheme); theme != nil {
++		return theme
++	}
++	return pref.GetThemeByID("dark")
++}
+--- a/pkg/components/imguploader/webdavuploader.go
++++ b/pkg/components/imguploader/webdavuploader.go
+@@ -100,9 +100,15 @@
+ 	return url.String(), nil
+ }
+ 
+-func NewWebdavImageUploader(url, username, password, public_url string) (*WebdavUploader, error) {
++func NewWebdavImageUploader(uploadURL, username, password, public_url string) (*WebdavUploader, error) {
++	if _, err := url.Parse(uploadURL); err != nil {
++		return nil, fmt.Errorf("invalid WebDAV upload URL: %w", err)
++	}
++	if _, err := url.Parse(strings.ReplaceAll(public_url, "{{file}}", "image.png")); err != nil {
++		return nil, fmt.Errorf("invalid WebDAV public URL: %w", err)
++	}
+ 	return &WebdavUploader{
+-		url:        url,
++		url:        uploadURL,
+ 		username:   username,
+ 		password:   password,
+ 		public_url: public_url,
+--- /dev/null
++++ b/pkg/cmd/grafana-cli/commands/sast_upgrade_test.go
+@@ -0,0 +1,13 @@
++package commands
++
++import (
++	"github.com/grafana/grafana/pkg/cmd/grafana-cli/models"
++	"github.com/grafana/grafana/pkg/plugins"
++	"testing"
++)
++
++func TestSASTNoSupportedPluginVersion(t *testing.T) {
++	if shouldUpgrade(plugins.FoundPlugin{}, models.Plugin{}) {
++		t.Fatal("no supported remote version must not upgrade")
++	}
++}
+--- /dev/null
++++ b/pkg/expr/sast_nil_request_test.go
+@@ -0,0 +1,10 @@
++package expr
++
++import "testing"
++
++func TestSASTNilRequest(t *testing.T) {
++	_, err := (&Service{}).buildPipeline(nil)
++	if err == nil {
++		t.Fatal("expected error for nil request")
++	}
++}
+--- /dev/null
++++ b/pkg/tsdb/influxdb/influxql/converter/sast_missing_results_test.go
+@@ -0,0 +1,17 @@
++package converter
++
++import (
++	"github.com/grafana/grafana/pkg/tsdb/influxdb/models"
++	jsoniter "github.com/json-iterator/go"
++	"testing"
++)
++
++func TestSASTMissingResults(t *testing.T) {
++	for _, raw := range []string{`{}`, `{"ignored":true}`} {
++		iter := jsoniter.ParseString(jsoniter.ConfigDefault, raw)
++		r := ReadInfluxQLStyleResult(iter, &models.Query{})
++		if r == nil || r.Error == nil {
++			t.Fatal("expected nonnil error response")
++		}
++	}
++}
+--- /dev/null
++++ b/pkg/services/alerting/conditions/sast_query_params_test.go
+@@ -0,0 +1,19 @@
++package conditions
++
++import (
++	"github.com/grafana/grafana/pkg/components/simplejson"
++	"testing"
++)
++
++func TestSASTInvalidQueryParams(t *testing.T) {
++	for _, raw := range []string{`{}`, `{"query":{"params":[]}}`, `{"query":{"params":["A",1,"now"]}}`, `{"query":{"params":["A","5m",null]}}`} {
++		model, err := simplejson.NewJson([]byte(raw))
++		if err != nil {
++			t.Fatal(err)
++		}
++		_, err = newQueryCondition(model, 0)
++		if err == nil {
++			t.Fatalf("expected error for %s", raw)
++		}
++	}
++}
+--- /dev/null
++++ b/pkg/components/imguploader/sast_webdav_test.go
+@@ -0,0 +1,12 @@
++package imguploader
++
++import "testing"
++
++func TestSASTInvalidWebdavURLs(t *testing.T) {
++	for _, urls := range [][2]string{{"%", ""}, {"https://example.test", "%"}} {
++		_, err := NewWebdavImageUploader(urls[0], "", "", urls[1])
++		if err == nil {
++			t.Fatal("invalid configured URL must fail at construction")
++		}
++	}
++}
+--- a/pkg/login/social/connectors/gitlab_oauth_test.go
++++ b/pkg/login/social/connectors/gitlab_oauth_test.go
+@@ -461,3 +461,17 @@
+ 	assert.Equal(t, expectedGroups, actualGroups)
+ 	assert.Equal(t, 2, calls)
+ }
++
++type sastGitLabTransport struct{}
++
++func (sastGitLabTransport) RoundTrip(r *http.Request) (*http.Response, error) {
++	w := httptest.NewRecorder()
++	w.Header().Set("X-Total", "-1")
++	_, _ = w.Write([]byte(`[{"full_path":"admins"}]`))
++	return w.Result(), nil
++}
++func TestSASTGitLabNegativeTotal(t *testing.T) {
++	s := NewGitLabProvider(&social.OAuthInfo{ApiUrl: "https://gitlab.example"}, &setting.Cfg{}, &ssosettingstests.MockService{}, featuremgmt.WithFeatures())
++	groups := s.getGroups(context.Background(), &http.Client{Transport: sastGitLabTransport{}})
++	assert.Equal(t, []string{"admins"}, groups)
++}
+--- a/pkg/login/social/socialimpl/support_bundle.go
++++ b/pkg/login/social/socialimpl/support_bundle.go
+@@ -83,10 +83,10 @@
+ 
+ 	bWriter.WriteString(fmt.Sprintf("### %s URL\n\n", endpointName))
+ 	resp, err := client.Get(url)
+-	_ = resp.Body.Close()
+ 	if err != nil {
+ 		bWriter.WriteString(fmt.Sprintf("Unable to GET %s URL  \n Err: %s\n\n", endpointName, err))
+ 	} else {
++		_ = resp.Body.Close()
+ 		bWriter.WriteString(fmt.Sprintf("Able to reach %s URL. Status Code does not need to be 200.\n Retrieved Status Code: %d \n\n", endpointName, resp.StatusCode))
+ 	}
+ }
+--- a/pkg/services/accesscontrol/accesscontrol.go
++++ b/pkg/services/accesscontrol/accesscontrol.go
+@@ -108,6 +108,7 @@
+ 		tmpUser, err := makeTmpUser(c.Req.Context(), service, nil, nil, c.SignedInUser, targetOrgID)
+ 		if err != nil {
+ 			deny(c, nil, fmt.Errorf("failed to authenticate user in target org: %w", err))
++			return false
+ 		}
+ 
+ 		hasAccess, err := ac.Evaluate(c.Req.Context(), tmpUser, evaluator)
+--- a/pkg/services/accesscontrol/api/api.go
++++ b/pkg/services/accesscontrol/api/api.go
+@@ -51,7 +51,7 @@
+ 	permissions, err := api.Service.GetUserPermissions(c.Req.Context(),
+ 		c.SignedInUser, ac.Options{ReloadCache: reloadCache})
+ 	if err != nil {
+-		response.JSON(http.StatusInternalServerError, err)
++		return response.JSON(http.StatusInternalServerError, err)
+ 	}
+ 
+ 	return response.JSON(http.StatusOK, ac.BuildPermissionsMap(permissions))
+@@ -63,7 +63,7 @@
+ 	permissions, err := api.Service.GetUserPermissions(c.Req.Context(),
+ 		c.SignedInUser, ac.Options{ReloadCache: reloadCache})
+ 	if err != nil {
+-		response.JSON(http.StatusInternalServerError, err)
++		return response.JSON(http.StatusInternalServerError, err)
+ 	}
+ 
+ 	return response.JSON(http.StatusOK, ac.GroupScopesByAction(permissions))
+@@ -118,7 +118,7 @@
+ 	permissions, err := api.Service.SearchUserPermissions(c.Req.Context(),
+ 		c.SignedInUser.GetOrgID(), searchOptions)
+ 	if err != nil {
+-		response.Error(http.StatusInternalServerError, "could not search user permissions", err)
++		return response.Error(http.StatusInternalServerError, "could not search user permissions", err)
+ 	}
+ 
+ 	return response.JSON(http.StatusOK, ac.Reduce(permissions))
+--- a/pkg/services/ngalert/api/api_provisioning.go
++++ b/pkg/services/ngalert/api/api_provisioning.go
+@@ -350,7 +350,7 @@
+ func (srv *ProvisioningSrv) RoutePutAlertRule(c *contextmodel.ReqContext, ar definitions.ProvisionedAlertRule, UID string) response.Response {
+ 	updated, err := AlertRuleFromProvisionedAlertRule(ar)
+ 	if err != nil {
+-		ErrResp(http.StatusBadRequest, err, "")
++		return ErrResp(http.StatusBadRequest, err, "")
+ 	}
+ 	updated.OrgID = c.SignedInUser.GetOrgID()
+ 	updated.UID = UID
+@@ -476,7 +476,7 @@
+ 	ag.Title = group
+ 	groupModel, err := AlertRuleGroupFromApiAlertRuleGroup(ag)
+ 	if err != nil {
+-		ErrResp(http.StatusBadRequest, err, "")
++		return ErrResp(http.StatusBadRequest, err, "")
+ 	}
+ 	provenance := determineProvenance(c)
+ 
+--- /dev/null
++++ b/pkg/login/social/socialimpl/sast_healthcheck_test.go
+@@ -0,0 +1,22 @@
++package socialimpl
++
++import (
++	"bytes"
++	"errors"
++	"net/http"
++	"strings"
++	"testing"
++)
++
++type sastFailTransport struct{}
++
++func (sastFailTransport) RoundTrip(*http.Request) (*http.Response, error) {
++	return nil, errors.New("offline")
++}
++func TestSASTEndpointNetworkFailure(t *testing.T) {
++	var b bytes.Buffer
++	healthCheckEndpoint(&http.Client{Transport: sastFailTransport{}}, &b, "test", "https://example.test")
++	if !strings.Contains(b.String(), "Unable to GET") {
++		t.Fatal("expected error report")
++	}
++}
+--- a/pkg/services/live/live.go
++++ b/pkg/services/live/live.go
+@@ -138,7 +138,7 @@
+ 	var managedStreamRunner *managedstream.Runner
+ 	var redisClient *redis.Client
+ 	if g.IsHA() && redisHealthy {
+-		redisClient := redis.NewClient(&redis.Options{
++		redisClient = redis.NewClient(&redis.Options{
+ 			Addr:     g.Cfg.LiveHAEngineAddress,
+ 			Password: g.Cfg.LiveHAEnginePassword,
+ 		})
+--- a/pkg/tsdb/influxdb/influxql/buffered/response_parser.go
++++ b/pkg/tsdb/influxdb/influxql/buffered/response_parser.go
+@@ -35,9 +35,30 @@
+ 		return &backend.DataResponse{Error: fmt.Errorf(response.Error)}
+ 	}
+ 
++	if len(response.Results) == 0 {
++		return &backend.DataResponse{Error: fmt.Errorf("missing results in InfluxDB response")}
++	}
+ 	result := response.Results[0]
+ 	if result.Error != "" {
+ 		return &backend.DataResponse{Error: fmt.Errorf(result.Error)}
++	}
++
++	for _, row := range result.Series {
++		if len(row.Columns) == 0 {
++			return &backend.DataResponse{Error: fmt.Errorf("missing columns in InfluxDB response")}
++		}
++		for _, values := range row.Values {
++			if len(values) != len(row.Columns) {
++				return &backend.DataResponse{Error: fmt.Errorf("InfluxDB value count does not match columns")}
++			}
++			for _, value := range values {
++				switch value.(type) {
++				case nil, string, json.Number, bool:
++				default:
++					return &backend.DataResponse{Error: fmt.Errorf("unsupported InfluxDB value type %T", value)}
++				}
++			}
++		}
+ 	}
+ 
+ 	if query.ResultFormat == "table" {
+--- a/pkg/services/serviceaccounts/secretscan/service.go
++++ b/pkg/services/serviceaccounts/secretscan/service.go
+@@ -116,7 +116,10 @@
+ 	// Could be done in bulk but we don't expect more than 1 or 2 tokens to be leaked per check.
+ 	for _, secretscanToken := range secretscanTokens {
+ 		secretscanToken := secretscanToken
+-		leakedToken := hashMap[secretscanToken.Hash]
++		leakedToken, ok := hashMap[secretscanToken.Hash]
++		if !ok || leakedToken.ServiceAccountId == nil {
++			return fmt.Errorf("secret scan returned an unknown service account token")
++		}
+ 
+ 		if s.revoke {
+ 			if err := s.store.RevokeServiceAccountToken(
+--- a/pkg/tsdb/cloudwatch/cloudwatch.go
++++ b/pkg/tsdb/cloudwatch/cloudwatch.go
+@@ -127,10 +127,10 @@
+ func (e *cloudWatchExecutor) getRequestContext(ctx context.Context, pluginCtx backend.PluginContext, region string) (models.RequestContext, error) {
+ 	r := region
+ 	instance, err := e.getInstance(ctx, pluginCtx)
++	if err != nil {
++		return models.RequestContext{}, err
++	}
+ 	if region == defaultRegion {
+-		if err != nil {
+-			return models.RequestContext{}, err
+-		}
+ 		r = instance.Settings.Region
+ 	}
+ 
+--- /dev/null
++++ b/pkg/tsdb/influxdb/influxql/buffered/sast_invalid_response_test.go
+@@ -0,0 +1,18 @@
++package buffered
++
++import (
++	"github.com/grafana/grafana/pkg/tsdb/influxdb/models"
++	"strings"
++	"testing"
++)
++
++func TestSASTInvalidInfluxResponse(t *testing.T) {
++	for _, format := range []string{"table", "time_series"} {
++		for _, raw := range []string{`{}`, `{"results":[{"series":[{"columns":["time","value"],"values":[[1,{}]]}]}]}`, `{"results":[{"series":[{"columns":["time","value"],"values":[[1,[]]]}]}]}`, `{"results":[{"series":[{"columns":["time","value"],"values":[[1]]}]}]}`} {
++			r := parse(strings.NewReader(raw), 200, &models.Query{ResultFormat: format})
++			if r.Error == nil {
++				t.Fatalf("expected invalid response error for %s", raw)
++			}
++		}
++	}
++}
+--- a/pkg/infra/log/term/terminal_logger.go
++++ b/pkg/infra/log/term/terminal_logger.go
+@@ -45,6 +45,9 @@
+ 
+ func (l terminalLogger) Log(keyvals ...interface{}) error {
+ 	r := getRecord(keyvals)
++	if r == nil {
++		return nil
++	}
+ 
+ 	b := &bytes.Buffer{}
+ 
+--- a/pkg/api/dashboard.go
++++ b/pkg/api/dashboard.go
+@@ -439,9 +439,9 @@
+ 			dashboard = dash // the original request
+ 		}
+ 
+-		userDTODisplay, err := user.NewUserDisplayDTOFromRequester(c.SignedInUser)
+-		if err != nil {
+-			return response.Error(http.StatusInternalServerError, "Error while parsing the user DTO model", err)
++		userDTODisplay, displayErr := user.NewUserDisplayDTOFromRequester(c.SignedInUser)
++		if displayErr != nil {
++			return response.Error(http.StatusInternalServerError, "Error while parsing the user DTO model", displayErr)
+ 		}
+ 
+ 		// This will broadcast all save requests only if a `gitops` observer exists.
+--- a/pkg/expr/service.go
++++ b/pkg/expr/service.go
+@@ -131,7 +131,7 @@
+ 		return &datasources.DataSource{
+ 			ID:             mlDatasourceID,
+ 			UID:            MLDatasourceUID,
+-			Name:           DatasourceUID,
++			Name:           MLDatasourceUID,
+ 			Type:           mlPluginID,
+ 			JsonData:       simplejson.New(),
+ 			SecureJsonData: make(map[string][]byte),
+--- a/pkg/tsdb/elasticsearch/response_parser.go
++++ b/pkg/tsdb/elasticsearch/response_parser.go
+@@ -1302,12 +1302,25 @@
+ 			metricName += " " + metricField
+ 		}
+ 		top := bucket.GetPath(metric.ID, "top").MustArray()
+-		metrics, hasMetrics := top[0].(map[string]interface{})["metrics"]
++		if len(top) == 0 {
++			continue
++		}
++		topMetric, ok := top[0].(map[string]interface{})
++		if !ok {
++			continue
++		}
++		metrics, hasMetrics := topMetric["metrics"]
+ 		if hasMetrics {
+-			metrics := metrics.(map[string]interface{})
++			metrics, ok := metrics.(map[string]interface{})
++			if !ok {
++				continue
++			}
+ 			metricValue, hasMetricValue := metrics[metricField]
+ 			if hasMetricValue && metricValue != nil {
+-				v := metricValue.(float64)
++				v, ok := metricValue.(float64)
++				if !ok {
++					continue
++				}
+ 				addMetricValueToFields(fields, values, metricName, &v)
+ 			}
+ 		}
+--- /dev/null
++++ b/pkg/tsdb/elasticsearch/sast_top_metrics_test.go
+@@ -0,0 +1,23 @@
++package elasticsearch
++
++import (
++	"github.com/grafana/grafana-plugin-sdk-go/data"
++	"github.com/grafana/grafana/pkg/components/simplejson"
++	"testing"
++)
++
++func TestSASTMalformedTopMetrics(t *testing.T) {
++	settings, _ := simplejson.NewJson([]byte(`{"metrics":["foo"]}`))
++	metric := &MetricAgg{ID: "1", Type: "top_metrics", Settings: settings}
++	for _, raw := range []string{`{}`, `{"1":{"top":[]}}`, `{"1":{"top":[null]}}`, `{"1":{"top":[{"metrics":false}]}}`, `{"1":{"top":[{"metrics":{"foo":"bad"}}]}}`} {
++		bucket, err := simplejson.NewJson([]byte(raw))
++		if err != nil {
++			t.Fatal(err)
++		}
++		fields := []*data.Field{}
++		addTopMetricsToFields(&fields, bucket, metric, nil)
++		if len(fields) != 0 {
++			t.Fatal("malformed metric must not produce a numeric field")
++		}
++	}
++}

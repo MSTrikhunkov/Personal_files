@@ -1,0 +1,26 @@
+diff --git a/go.mod b/go.mod
+--- a/go.mod
++++ b/go.mod
+@@ -110,7 +110,7 @@
+ 	go.opentelemetry.io/otel/trace v1.21.0 // @grafana/backend-platform
+ 	golang.org/x/crypto v0.51.0 // @grafana/backend-platform
+ 	golang.org/x/exp v0.0.0-20230321023759-10a507213a29 // @grafana/alerting-squad-backend
+-	golang.org/x/net v0.55.0 // @grafana/oss-big-tent @grafana/partner-datasources
++	golang.org/x/net v0.61.0 // @grafana/oss-big-tent @grafana/partner-datasources
+ 	golang.org/x/oauth2 v0.15.0 // @grafana/grafana-authnz-team
+ 	golang.org/x/sync v0.20.0 // @grafana/alerting-squad-backend
+ 	golang.org/x/time v0.3.0 // @grafana/backend-platform
+diff --git a/go.sum b/go.sum
+--- a/go.sum
++++ b/go.sum
+@@ -3310,8 +3310,8 @@
+ golang.org/x/net v0.10.0/go.mod h1:0qNGK6F8kojg2nk9dLZ2mShWaEBan6FAoqfSigmmuDg=
+ golang.org/x/net v0.15.0/go.mod h1:idbUs1IY1+zTqbi8yxTbhexhEEk5ur9LInksu6HrEpk=
+ golang.org/x/net v0.17.0/go.mod h1:NxSsAGuq816PNPmqtQdLE42eU2Fs7NoRIZrHJAlaCOE=
+-golang.org/x/net v0.55.0 h1:bcvxaJn3e1U6InsFWt1JUq1aSjnRxLzT2rtD2KfkDF8=
+-golang.org/x/net v0.55.0/go.mod h1:L5U2KuzuOe1lY7Z+aWVIKK6qEeJXnXV9yzGA+WCHJww=
++golang.org/x/net v0.61.0 h1:RR+6j/BTBCrggOLugxa+66R8FvoN6MHlzDlZIbN9YFw=
++golang.org/x/net v0.61.0/go.mod h1:WgDCOTH8iwtB66T4/GfI94AHo/hhdb7Hah9NDseQfiI=
+ golang.org/x/oauth2 v0.0.0-20180821212333-d2e6202438be/go.mod h1:N/0e6XlmueqKjAGxoOufVs8QHGRruUQn6yWY3a++T0U=
+ golang.org/x/oauth2 v0.0.0-20181003184128-c57b0facaced/go.mod h1:N/0e6XlmueqKjAGxoOufVs8QHGRruUQn6yWY3a++T0U=
+ golang.org/x/oauth2 v0.0.0-20181106182150-f42d05182288/go.mod h1:N/0e6XlmueqKjAGxoOufVs8QHGRruUQn6yWY3a++T0U=

@@ -1,0 +1,28 @@
+From b78607aac00b24ba332cfe1c55edac8680b5985b Mon Sep 17 00:00:00 2001
+From: Aleksandr Lazorin <lazorin.a.s@sbertech.ru>
+Date: Wed, 18 Nov 2026 11:40:35 +0000
+Subject: [PATCH] pkg.expr.mathexp.reduce.go
+
+---
+ pkg/expr/mathexp/reduce.go | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/pkg/expr/mathexp/reduce.go b/pkg/expr/mathexp/reduce.go
+index b4b6611e..f14080a4 100644
+--- a/pkg/expr/mathexp/reduce.go
++++ b/pkg/expr/mathexp/reduce.go
+@@ -24,6 +24,11 @@ func Sum(fv *Float64Field) *float64 {
+ }
+ 
+ func Avg(fv *Float64Field) *float64 {
++	// https://svace-slo.prod.sbt/r/01a17dac-507b-70c8-9793-4b5669385006
++	if fv.Len() == 0 {
++		nan := math.NaN()
++		return &nan
++	}
+ 	sum := Sum(fv)
+ 	f := *sum / float64(fv.Len())
+ 	return &f
+-- 
+2.47.3
+

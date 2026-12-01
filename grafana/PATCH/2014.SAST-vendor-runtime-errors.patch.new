@@ -1,0 +1,273 @@
+--- a/vendor/github.com/klauspost/cpuid/v2/cpuid.go
++++ b/vendor/github.com/klauspost/cpuid/v2/cpuid.go
+@@ -931,10 +931,10 @@
+ 					// 2 = Instruction Cache
+ 					c.Cache.L1I = size
+ 				} else {
+-					if c.Cache.L1D < 0 {
+-						c.Cache.L1I = size
++					if c.Cache.L1D <= 0 {
++						c.Cache.L1D = size
+ 					}
+-					if c.Cache.L1I < 0 {
++					if c.Cache.L1I <= 0 {
+ 						c.Cache.L1I = size
+ 					}
+ 				}
+@@ -1003,10 +1003,10 @@
+ 					// Inst cache
+ 					c.Cache.L1I = size
+ 				default:
+-					if c.Cache.L1D < 0 {
+-						c.Cache.L1I = size
++					if c.Cache.L1D <= 0 {
++						c.Cache.L1D = size
+ 					}
+-					if c.Cache.L1I < 0 {
++					if c.Cache.L1I <= 0 {
+ 						c.Cache.L1I = size
+ 					}
+ 				}
+--- a/vendor/github.com/cristalhq/jwt/v4/algo_es.go
++++ b/vendor/github.com/cristalhq/jwt/v4/algo_es.go
+@@ -87,7 +87,7 @@
+ 	}
+ 
+ 	r, s, errSign := ecdsa.Sign(rand.Reader, es.privateKey, digest)
+-	if err != nil {
++	if errSign != nil {
+ 		return nil, errSign
+ 	}
+ 
+--- a/vendor/github.com/lib/pq/conn.go
++++ b/vendor/github.com/lib/pq/conn.go
+@@ -424,8 +424,11 @@
+ 		if err != nil {
+ 			return nil, err
+ 		}
+-		err = conn.SetDeadline(deadline)
+-		return conn, err
++		if err = conn.SetDeadline(deadline); err != nil {
++			_ = conn.Close()
++			return nil, err
++		}
++		return conn, nil
+ 	}
+ 	if dctx, ok := d.(DialerContext); ok {
+ 		return dctx.DialContext(ctx, network, address)
+--- a/vendor/github.com/antlr/antlr4/runtime/Go/antlr/v4/parser_atn_simulator.go
++++ b/vendor/github.com/antlr/antlr4/runtime/Go/antlr/v4/parser_atn_simulator.go
+@@ -1373,7 +1373,7 @@
+ 		return p.parser.GetLiteralNames()[t] + "<" + strconv.Itoa(t) + ">"
+ 	}
+ 
+-	if p.parser != nil && p.parser.GetLiteralNames() != nil && t < len(p.parser.GetSymbolicNames()) {
++	if p.parser != nil && p.parser.GetSymbolicNames() != nil && t < len(p.parser.GetSymbolicNames()) {
+ 		return p.parser.GetSymbolicNames()[t] + "<" + strconv.Itoa(t) + ">"
+ 	}
+ 
+--- a/vendor/github.com/jmespath/go-jmespath/lexer.go
++++ b/vendor/github.com/jmespath/go-jmespath/lexer.go
+@@ -386,7 +386,7 @@
+ 	start := lexer.currentPos - lexer.lastWidth
+ 	for {
+ 		r := lexer.next()
+-		if r < 0 || r > 128 || identifierTrailingBits[uint64(r)/64]&(1<<(uint64(r)%64)) == 0 {
++		if r < 0 || r >= 128 || identifierTrailingBits[uint64(r)/64]&(1<<(uint64(r)%64)) == 0 {
+ 			lexer.back()
+ 			break
+ 		}
+--- a/vendor/github.com/Azure/azure-sdk-for-go/sdk/keyvault/internal/challenge_policy.go
++++ b/vendor/github.com/Azure/azure-sdk-for-go/sdk/keyvault/internal/challenge_policy.go
+@@ -110,7 +110,7 @@
+ 		err := k.findScopeAndTenant(resp, req.Raw())
+ 		if err != nil {
+ 			// Error parsing challenge, doomed to fail. Return
+-			return resp, cloneReqErr
++			return resp, err
+ 		}
+ 
+ 		tk, err := k.mainResource.Get(as)
+--- a/vendor/github.com/go-openapi/analysis/mixin.go
++++ b/vendor/github.com/go-openapi/analysis/mixin.go
+@@ -391,7 +391,7 @@
+ 	}
+ 
+ 	if primary.Title == "" {
+-		primary.Description = m.Description
++		primary.Title = m.Title
+ 	}
+ 
+ 	if primary.TermsOfService == "" {
+--- a/vendor/github.com/go-openapi/analysis/internal/flatten/replace/replace.go
++++ b/vendor/github.com/go-openapi/analysis/internal/flatten/replace/replace.go
+@@ -212,7 +212,7 @@
+ 		debugLog("rewriting holder for %T", refable)
+ 		_, entry, pvalue, erp := getParentFromKey(sp, key)
+ 		if erp != nil {
+-			return err
++			return erp
+ 		}
+ 		switch container := pvalue.(type) {
+ 		case spec.Definitions:
+@@ -266,7 +266,7 @@
+ 	case spec.Schema:
+ 		_, entry, pvalue, erp := getParentFromKey(sp, key)
+ 		if erp != nil {
+-			return err
++			return erp
+ 		}
+ 		switch container := pvalue.(type) {
+ 		case spec.Definitions:
+--- a/vendor/github.com/grafana/gofpdf/spotcolor.go
++++ b/vendor/github.com/grafana/gofpdf/spotcolor.go
+@@ -115,7 +115,7 @@
+ 		f.color.text.mode = colorModeSpot
+ 		f.color.text.spotStr = nameStr
+ 		f.color.text.str = sprintf("/CS%d cs %.3f scn", clr.id, float64(byteBound(tint))/100)
+-		f.colorFlag = f.color.text.str != f.color.text.str
++		f.colorFlag = f.color.fill.str != f.color.text.str
+ 	}
+ }
+ 
+--- a/vendor/github.com/emicklei/proto/range.go
++++ b/vendor/github.com/emicklei/proto/range.go
+@@ -56,6 +56,9 @@
+ 		switch lit {
+ 		case ",":
+ 		case "to":
++			if len(list) == 0 {
++				return list, p.unexpected(lit, "range start integer", n)
++			}
+ 			seenTo = true
+ 		case ";":
+ 			p.nextPut(pos, tok, lit) // allow for inline comment parsing
+@@ -75,7 +78,7 @@
+ 			if seenTo {
+ 				// replace last two ranges with one
+ 				if len(list) < 1 {
+-					p.unexpected(lit, "integer", n)
++					return list, p.unexpected(lit, "integer", n)
+ 				}
+ 				from := list[len(list)-1]
+ 				list = append(list[0:len(list)-1], Range{From: from.From, To: i})
+--- /dev/null
++++ b/vendor/github.com/jmespath/go-jmespath/boundary_sast_test.go
+@@ -0,0 +1,7 @@
++package jmespath
++import "testing"
++func TestRejectU0080Identifier(t *testing.T) {
++ for _, expr := range []string{"a\u0080", "foo\u0080bar"} {
++  if _, err := Compile(expr); err == nil { t.Fatalf("accepted invalid expression %q", expr) }
++ }
++}
+--- /dev/null
++++ b/vendor/github.com/lib/pq/deadline_leak_sast_test.go
+@@ -0,0 +1,12 @@
++package pq
++import("context";"errors";"net";"testing";"time")
++type failingDeadlineConn struct { net.Conn; closed bool }
++func(c *failingDeadlineConn)SetDeadline(time.Time)error{return errors.New("deadline failed")}
++func(c *failingDeadlineConn)Close()error{c.closed=true;return nil}
++type leakDialer struct { c *failingDeadlineConn }
++func(d leakDialer)Dial(string,string)(net.Conn,error){return d.c,nil}
++func(d leakDialer)DialTimeout(string,string,time.Duration)(net.Conn,error){return d.c,nil}
++func TestDialDeadlineFailureCloses(t *testing.T){
++ c:=&failingDeadlineConn{};conn,err:=dial(context.Background(),leakDialer{c},values{"host":"localhost","port":"5432","connect_timeout":"1"})
++ if err==nil{t.Fatal("missing error")};if !c.closed{t.Fatal("connection leaked after SetDeadline failure")};if conn!=nil{t.Fatal("returned failed connection")}
++}
+--- /dev/null
++++ b/vendor/github.com/cristalhq/jwt/v4/sign_error_sast_test.go
+@@ -0,0 +1,8 @@
++package jwt
++import("crypto/ecdsa";"crypto/elliptic";"math/big";"testing")
++func TestSignInvalidPrivateKeyReturnsError(t *testing.T){
++ curve:=elliptic.P256();x,y:=curve.ScalarBaseMult([]byte{1})
++ key:=&ecdsa.PrivateKey{PublicKey:ecdsa.PublicKey{Curve:curve,X:x,Y:y},D:new(big.Int)}
++ signer,err:=NewSignerES(ES256,key);if err!=nil{t.Fatal(err)}
++ if _,err:=signer.Sign([]byte("payload"));err==nil{t.Fatal("invalid private key accepted")}
++}
+--- /dev/null
++++ b/vendor/github.com/grafana/gofpdf/spotcolor_sast_test.go
+@@ -0,0 +1,7 @@
++package gofpdf
++import("bytes";"strings";"testing")
++func TestTextSpotColorInOutput(t *testing.T){
++ f:=New("P","mm","A4","");f.SetCompression(false);f.AddPage();f.SetFont("Helvetica","",12);f.AddSpotColor("ink",0,100,0,0);f.SetTextSpotColor("ink",100);f.Text(10,10,"hello")
++ var b bytes.Buffer;if err:=f.Output(&b);err!=nil{t.Fatal(err)}
++ if !strings.Contains(b.String(),"q /CS1 cs 1.000 scn BT"){t.Fatal("text does not select requested spot color")}
++}
+--- /dev/null
++++ b/vendor/github.com/go-openapi/analysis/mixin_sast_test.go
+@@ -0,0 +1,3 @@
++package analysis
++import("testing";"github.com/go-openapi/spec")
++func TestMergeInfoTitlePreservesDescription(t *testing.T){p:=&spec.Info{InfoProps:spec.InfoProps{Description:"keep"}};m:=&spec.Info{InfoProps:spec.InfoProps{Title:"title",Description:"replace"}};mergeInfo(p,m);if p.Title!="title"||p.Description!="keep"{t.Fatalf("got title=%q description=%q",p.Title,p.Description)}}
+--- /dev/null
++++ b/vendor/github.com/go-openapi/analysis/internal/flatten/replace/replace_sast_test.go
+@@ -0,0 +1,8 @@
++package replace
++import("testing";"github.com/go-openapi/spec")
++func TestUpdateParentLookupErrorPropagated(t *testing.T){
++ inner:=spec.Schema{SchemaProps:spec.SchemaProps{Properties:map[string]spec.Schema{"x":{}}}}
++ outer:=spec.Schema{SchemaProps:spec.SchemaProps{Properties:map[string]spec.Schema{".":inner}}}
++ sp:=&spec.Swagger{SwaggerProps:spec.SwaggerProps{Definitions:spec.Definitions{"foo":outer}}}
++ if err:=UpdateRefWithSchema(sp,"#/definitions/foo/properties/./properties/x",&spec.Schema{});err==nil{t.Fatal("parent lookup failure swallowed")}
++}
+--- /dev/null
++++ b/vendor/github.com/klauspost/cpuid/v2/unified_cache_sast_test.go
+@@ -0,0 +1,8 @@
++package cpuid
++import "testing"
++func TestUnifiedL1SetsDataAndInstruction(t *testing.T){
++ old,oldex:=cpuid,cpuidex;defer func(){cpuid,cpuidex=old,oldex}()
++ cpuid=func(op uint32)(uint32,uint32,uint32,uint32){return 4,0x756e6547,0x6c65746e,0x49656e69}
++ cpuidex=func(op,sub uint32)(uint32,uint32,uint32,uint32){if sub==0{return 3|(1<<5),63,511,0};return 0,0,0,0}
++ c:=CPUInfo{VendorID:Intel};c.cacheSize();if c.Cache.L1D!=32768||c.Cache.L1I!=32768{t.Fatalf("L1D=%d L1I=%d",c.Cache.L1D,c.Cache.L1I)}
++}
+--- /dev/null
++++ b/vendor/github.com/Azure/azure-sdk-for-go/sdk/keyvault/internal/challenge_sast_test.go
+@@ -0,0 +1,12 @@
++package internal
++import("context";"net/http";"testing";"time";"github.com/Azure/azure-sdk-for-go/sdk/azcore";"github.com/Azure/azure-sdk-for-go/sdk/azcore/policy";"github.com/Azure/azure-sdk-for-go/sdk/azcore/runtime")
++type sastCred struct{}
++func(sastCred)GetToken(context.Context,policy.TokenRequestOptions)(azcore.AccessToken,error){return azcore.AccessToken{Token:"fake",ExpiresOn:time.Now().Add(time.Hour)},nil}
++type sastTransport struct{}
++func(sastTransport)Do(req *http.Request)(*http.Response,error){return &http.Response{StatusCode:401,Header:http.Header{},Request:req,Body:http.NoBody},nil}
++func TestRetryChallengeErrorPropagates(t *testing.T){
++ k:=NewKeyVaultChallengePolicy(sastCred{},nil);scope,tenant:="https://vault.azure.net/.default","tenant";k.scope=&scope;k.tenantID=&tenant
++ p:=runtime.NewPipeline("test","v1.0.0",runtime.PipelineOptions{PerRetry:[]policy.Policy{k}},&policy.ClientOptions{Transport:sastTransport{},Retry:policy.RetryOptions{MaxRetries:-1}})
++ req,err:=runtime.NewRequest(context.Background(),http.MethodGet,"https://example.vault.azure.net/secrets/test");if err!=nil{t.Fatal(err)}
++ _,err=p.Do(req);if err==nil{t.Fatal("missing WWW-Authenticate parse error swallowed")}
++}
+--- /dev/null
++++ b/vendor/github.com/antlr/antlr4/runtime/Go/antlr/v4/tokenname_sast_test.go
+@@ -0,0 +1,7 @@
++package antlr
++import "testing"
++func TestSymbolicNameWithoutLiteralTable(t *testing.T){
++ parser:=&BaseParser{BaseRecognizer:&BaseRecognizer{SymbolicNames:[]string{"","NAME"}}}
++ sim:=&ParserATNSimulator{parser:parser}
++ if got:=sim.GetTokenName(1);got!="NAME<1>"{t.Fatalf("got %q",got)}
++}
+--- /dev/null
++++ b/vendor/github.com/emicklei/proto/range_sast_test.go
+@@ -0,0 +1,7 @@
++package proto
++import("strings";"testing")
++func TestRangeWithoutStartReturnsError(t *testing.T){
++ for _, s := range []string{"syntax = \"proto2\"; message M { extensions to 2; }", "syntax = \"proto2\"; message M { extensions to max; }"} {
++  func(){ defer func(){if v:=recover();v!=nil{t.Errorf("parser panic for %q: %v",s,v)}}(); _,err:=NewParser(strings.NewReader(s)).Parse();if err==nil{t.Errorf("accepted invalid range: %s",s)} }()
++ }
++}
+--- a/vendor/github.com/klauspost/compress/zstd/enc_base.go
++++ b/vendor/github.com/klauspost/compress/zstd/enc_base.go
+@@ -116,7 +116,7 @@
+ 			panic(err)
+ 		}
+ 		if t < 0 {
+-			err := fmt.Sprintf("s (%d) < 0", s)
++			err := fmt.Sprintf("t (%d) < 0", t)
+ 			panic(err)
+ 		}
+ 		if s-t > e.maxMatchOff {

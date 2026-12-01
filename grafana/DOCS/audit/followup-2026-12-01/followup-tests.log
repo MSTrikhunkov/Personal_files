@@ -1,0 +1,5 @@
+ok  	github.com/grafana/grafana/pkg/tsdb/sqleng	0.537s
+ok  	github.com/grafana/grafana/pkg/middleware	0.739s
+ok  	github.com/grafana/grafana/pkg/tsdb/azuremonitor/metrics	0.665s
+ok  	github.com/grafana/grafana/pkg/services/ngalert/notifier/channels_config	0.569s
+ok  	github.com/grafana/grafana/pkg/services/publicdashboards/service	0.983s

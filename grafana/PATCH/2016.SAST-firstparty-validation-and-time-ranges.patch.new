@@ -1,0 +1,258 @@
+--- a/pkg/api/response/response.go
++++ b/pkg/api/response/response.go
+@@ -6,6 +6,7 @@
+ 	"encoding/json"
+ 	"errors"
+ 	"fmt"
++	"mime"
+ 	"net/http"
+ 	"reflect"
+ 
+@@ -209,7 +210,7 @@
+ // JSONDownload creates a JSON response indicating that it should be downloaded.
+ func JSONDownload(status int, body any, filename string) *NormalResponse {
+ 	return JSON(status, body).
+-		SetHeader("Content-Disposition", fmt.Sprintf(`attachment;filename="%s"`, filename))
++		SetHeader("Content-Disposition", mime.FormatMediaType("attachment", map[string]string{"filename": filename}))
+ }
+ 
+ // YAML creates a YAML response.
+@@ -227,7 +228,7 @@
+ func YAMLDownload(status int, body any, filename string) *NormalResponse {
+ 	return YAML(status, body).
+ 		SetHeader("Content-Type", "application/yaml").
+-		SetHeader("Content-Disposition", fmt.Sprintf(`attachment;filename="%s"`, filename))
++		SetHeader("Content-Disposition", mime.FormatMediaType("attachment", map[string]string{"filename": filename}))
+ }
+ 
+ // Success create a successful response
+--- /dev/null
++++ b/pkg/api/response/sast_download_filename_test.go
+@@ -0,0 +1,17 @@
++package response
++
++import (
++	"mime"
++	"testing"
++)
++
++func TestSASTDownloadFilename(t *testing.T) {
++	for _, name := range []string{`a"; other="evil`, "тест.json"} {
++		for _, resp := range []*NormalResponse{JSONDownload(200, nil, name), YAMLDownload(200, nil, name)} {
++			kind, params, err := mime.ParseMediaType(resp.header.Get("Content-Disposition"))
++			if err != nil || kind != "attachment" || params["filename"] != name || len(params) != 1 {
++				t.Fatalf("filename %q: kind=%q params=%v err=%v", name, kind, params, err)
++			}
++		}
++	}
++}
+--- a/pkg/services/ngalert/state/manager.go
++++ b/pkg/services/ngalert/state/manager.go
+@@ -231,6 +231,9 @@
+ // ResetStateByRuleUID removes the rule instances from cache and instanceStore and saves state history. If the state
+ // history has to be saved, rule must not be nil.
+ func (st *Manager) ResetStateByRuleUID(ctx context.Context, rule *ngModels.AlertRule, reason string) []StateTransition {
++	if rule == nil {
++		return nil
++	}
+ 	ruleKey := rule.GetKey()
+ 	transitions := st.DeleteStateByRuleUID(ctx, ruleKey, reason)
+ 
+--- /dev/null
++++ b/pkg/services/ngalert/state/sast_missing_rule_test.go
+@@ -0,0 +1,12 @@
++package state
++
++import (
++	"context"
++	"testing"
++)
++
++func TestSASTMissingRuleReset(t *testing.T) {
++	if got := (&Manager{}).ResetStateByRuleUID(context.Background(), nil, "deleted"); len(got) != 0 {
++		t.Fatalf("unexpected transitions: %v", got)
++	}
++}
+--- a/pkg/services/publicdashboards/service/query.go
++++ b/pkg/services/publicdashboards/service/query.go
+@@ -165,7 +165,10 @@
+ 		return dtos.MetricRequest{}, models.ErrPanelNotFound.Errorf("buildMetricRequest: public dashboard panel not found")
+ 	}
+ 
+-	ts := buildTimeSettings(dashboard, reqDTO, publicDashboard)
++	ts, err := buildTimeSettings(dashboard, reqDTO, publicDashboard)
++	if err != nil {
++		return dtos.MetricRequest{}, err
++	}
+ 
+ 	// determine safe resolution to query data at
+ 	safeInterval, safeResolution := pd.getSafeIntervalAndMaxDataPoints(reqDTO, ts)
+@@ -370,17 +373,23 @@
+ var NewDataTimeRange = legacydata.NewDataTimeRange
+ 
+ // BuildTimeSettings build time settings object using selected values if enabled and are valid or dashboard default values
+-func buildTimeSettings(d *dashboards.Dashboard, reqDTO models.PublicDashboardQueryDTO, pd *models.PublicDashboard) models.TimeSettings {
++func buildTimeSettings(d *dashboards.Dashboard, reqDTO models.PublicDashboardQueryDTO, pd *models.PublicDashboard) (models.TimeSettings, error) {
+ 	from, to, timezone := getTimeRangeValuesOrDefault(reqDTO, d, pd.TimeSelectionEnabled)
+ 
+ 	timeRange := NewDataTimeRange(from, to)
+ 
+-	timeFrom, _ := timeRange.ParseFrom(
++	timeFrom, err := timeRange.ParseFrom(
+ 		legacydata.WithLocation(timezone),
+ 	)
+-	timeTo, _ := timeRange.ParseTo(
++	if err != nil {
++		return models.TimeSettings{}, models.ErrInvalidTimeRange.Errorf("invalid dashboard time range from: %v", err)
++	}
++	timeTo, err := timeRange.ParseTo(
+ 		legacydata.WithLocation(timezone),
+ 	)
++	if err != nil {
++		return models.TimeSettings{}, models.ErrInvalidTimeRange.Errorf("invalid dashboard time range to: %v", err)
++	}
+ 	timeToAsEpoch := timeTo.UnixMilli()
+ 	timeFromAsEpoch := timeFrom.UnixMilli()
+ 
+@@ -388,7 +397,7 @@
+ 	return models.TimeSettings{
+ 		From: strconv.FormatInt(timeFromAsEpoch, 10),
+ 		To:   strconv.FormatInt(timeToAsEpoch, 10),
+-	}
++	}, nil
+ }
+ 
+ // returns from, to and timezone from the request if the timeSelection is enabled or the dashboard default values
+--- a/pkg/services/publicdashboards/service/query_test.go
++++ b/pkg/services/publicdashboards/service/query_test.go
+@@ -1814,7 +1814,9 @@
+ 
+ 	for _, test := range testCases {
+ 		t.Run(test.name, func(t *testing.T) {
+-			assert.Equal(t, test.want, buildTimeSettings(test.dashboard, test.reqDTO, test.pubdash))
++			got, err := buildTimeSettings(test.dashboard, test.reqDTO, test.pubdash)
++			assert.NoError(t, err)
++			assert.Equal(t, test.want, got)
+ 		})
+ 	}
+ }
+--- /dev/null
++++ b/pkg/services/publicdashboards/service/sast_invalid_dashboard_time_test.go
+@@ -0,0 +1,23 @@
++package service
++
++import (
++	"github.com/grafana/grafana/pkg/components/simplejson"
++	"github.com/grafana/grafana/pkg/services/dashboards"
++	"github.com/grafana/grafana/pkg/services/publicdashboards/models"
++	"github.com/grafana/grafana/pkg/tsdb/intervalv2"
++	"testing"
++)
++
++func TestSASTInvalidDashboardTime(t *testing.T) {
++	for _, invalid := range []string{"from", "to"} {
++		raw, err := simplejson.NewJson([]byte(`{"time":{"from":"now-1h","to":"now"},"panels":[{"id":1,"targets":[]}]}`))
++		if err != nil {
++			t.Fatal(err)
++		}
++		raw.Get("time").Set(invalid, "invalid-time")
++		pd := &PublicDashboardServiceImpl{intervalCalculator: intervalv2.NewCalculator()}
++		if _, err := pd.buildMetricRequest(&dashboards.Dashboard{Data: raw}, &models.PublicDashboard{}, 1, models.PublicDashboardQueryDTO{}); err == nil {
++			t.Fatalf("invalid %s accepted", invalid)
++		}
++	}
++}
+--- a/pkg/tsdb/cloudwatch/response_parser.go
++++ b/pkg/tsdb/cloudwatch/response_parser.go
+@@ -22,7 +22,10 @@
+ 
+ 	results := []*responseWrapper{}
+ 	for id, response := range aggregatedResponse {
+-		queryRow := queriesById[id]
++		queryRow, ok := queriesById[id]
++		if !ok || queryRow == nil {
++			return nil, fmt.Errorf("received CloudWatch response for unknown query ID %q", id)
++		}
+ 		dataRes := backend.DataResponse{}
+ 
+ 		if response.HasArithmeticError {
+--- /dev/null
++++ b/pkg/tsdb/cloudwatch/sast_unknown_response_test.go
+@@ -0,0 +1,15 @@
++package cloudwatch
++
++import (
++	"github.com/aws/aws-sdk-go/aws"
++	"github.com/aws/aws-sdk-go/service/cloudwatch"
++	"testing"
++	"time"
++)
++
++func TestSASTUnknownResponseID(t *testing.T) {
++	response := []*cloudwatch.GetMetricDataOutput{{MetricDataResults: []*cloudwatch.MetricDataResult{{Id: aws.String("unknown"), Label: aws.String("unknown"), StatusCode: aws.String("Complete")}}}}
++	if _, err := (&cloudWatchExecutor{}).parseResponse(time.Now(), time.Now(), response, nil); err == nil {
++		t.Fatal("unknown response ID must be rejected")
++	}
++}
+--- a/pkg/tsdb/grafana-testdata-datasource/sims/engine.go
++++ b/pkg/tsdb/grafana-testdata-datasource/sims/engine.go
+@@ -4,6 +4,7 @@
+ 	"context"
+ 	"encoding/json"
+ 	"fmt"
++	"math"
+ 	"net/http"
+ 	"strconv"
+ 	"strings"
+@@ -79,6 +80,9 @@
+ 
+ func (s *SimulationEngine) Lookup(info simulationState) (Simulation, error) {
+ 	hz := info.Key.TickHZ
++	if math.IsNaN(hz) || math.IsInf(hz, 0) {
++		return nil, fmt.Errorf("frequency must be finite")
++	}
+ 	if hz < (1 / 60.0) {
+ 		return nil, fmt.Errorf("frequency is too slow")
+ 	}
+@@ -246,6 +250,8 @@
+ 	bytes, err := json.Marshal(&result)
+ 	if err != nil {
+ 		s.logger.Error("Failed to marshal response body to JSON", "error", err)
++		http.Error(rw, "Failed to encode simulation response", http.StatusInternalServerError)
++		return
+ 	}
+ 
+ 	rw.Header().Set("Content-Type", "application/json")
+--- /dev/null
++++ b/pkg/tsdb/grafana-testdata-datasource/sims/sast_invalid_state_test.go
+@@ -0,0 +1,30 @@
++package sims
++
++import (
++	"math"
++	"net/http/httptest"
++	"testing"
++)
++
++func TestSASTNonFiniteFrequency(t *testing.T) {
++	s, err := NewSimulationEngine()
++	if err != nil {
++		t.Fatal(err)
++	}
++	if _, err = s.Lookup(simulationState{Key: simulationKey{Type: "tank", TickHZ: math.NaN()}}); err == nil {
++		t.Fatal("NaN frequency accepted")
++	}
++}
++func TestSASTInvalidStateResponse(t *testing.T) {
++	s, err := NewSimulationEngine()
++	if err != nil {
++		t.Fatal(err)
++	}
++	key := simulationKey{Type: "tank", TickHZ: 1}
++	s.running[key.String()] = &tankSim{key: key, cfg: tankConfig{TankCapacity: math.NaN()}}
++	rw := httptest.NewRecorder()
++	s.GetSimulationHandler(rw, httptest.NewRequest("GET", "/sim/"+key.String(), nil))
++	if rw.Code != 500 {
++		t.Fatalf("invalid state returned HTTP %d", rw.Code)
++	}
++}

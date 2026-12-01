@@ -1,0 +1,7 @@
+{
+  "date": "2026-12-01",
+  "command": "go build -mod=vendor ./pkg/cmd/grafana ./pkg/cmd/grafana-cli ./pkg/cmd/grafana-server",
+  "exit_code": 0,
+  "toolchain": "go1.27.4 darwin/arm64",
+  "scope": "After95 patches, no network modules; not Linux RPM."
+}

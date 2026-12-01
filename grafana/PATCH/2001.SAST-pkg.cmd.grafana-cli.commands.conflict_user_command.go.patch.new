@@ -1,0 +1,25 @@
+From efd328c4de9ddf4b32b0c4f01fe444bb51b8db16 Mon Sep 17 00:00:00 2001
+From: Aleksandr Lazorin <lazorin.a.s@sbertech.ru>
+Date: Wed, 18 Nov 2026 11:40:35 +0000
+Subject: [PATCH] pkg.cmd.grafana-cli.commands.conflict_user_command.go
+
+---
+ pkg/cmd/grafana-cli/commands/conflict_user_command.go | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/pkg/cmd/grafana-cli/commands/conflict_user_command.go b/pkg/cmd/grafana-cli/commands/conflict_user_command.go
+index 8bccb53b..d75bc455 100644
+--- a/pkg/cmd/grafana-cli/commands/conflict_user_command.go
++++ b/pkg/cmd/grafana-cli/commands/conflict_user_command.go
+@@ -238,6 +238,8 @@ func generateConflictUsersFile(r *ConflictResolver) (*os.File, error) {
+ 	if err != nil {
+ 		return nil, err
+ 	}
++	// https://svace-slo.prod.sbt/r/01a17dac-507b-73f2-8da9-81b8119811e2
++	defer tmpFile.Close()
+ 	if _, err := tmpFile.WriteString(getDocumentationForFile()); err != nil {
+ 		return nil, err
+ 	}
+-- 
+2.47.3
+

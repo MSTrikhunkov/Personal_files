@@ -1,0 +1,74 @@
+Backport CVE-2024-28180 decompression limit from go-jose v2.6.3 to the retained square module path.
+Source: https://github.com/go-jose/go-jose/blob/v2.6.3/encoding.go
+
+--- a/vendor/gopkg.in/square/go-jose.v2/encoding.go
++++ b/vendor/gopkg.in/square/go-jose.v2/encoding.go
+@@ -21,6 +21,7 @@
+ 	"compress/flate"
+ 	"encoding/base64"
+ 	"encoding/binary"
++	"fmt"
+ 	"io"
+ 	"math/big"
+ 	"strings"
+@@ -97,14 +98,26 @@
+ 	return output.Bytes(), err
+ }
+ 
+-// Decompress with DEFLATE
++// inflate decompresses the input.
++//
++// Errors if the decompressed data would be >250kB or >10x the size of the
++// compressed data, whichever is larger.
+ func inflate(input []byte) ([]byte, error) {
+ 	output := new(bytes.Buffer)
+ 	reader := flate.NewReader(bytes.NewBuffer(input))
+ 
+-	_, err := io.Copy(output, reader)
+-	if err != nil {
++	maxCompressedSize := 10 * int64(len(input))
++	if maxCompressedSize < 250000 {
++		maxCompressedSize = 250000
++	}
++
++	limit := maxCompressedSize + 1
++	n, err := io.CopyN(output, reader, limit)
++	if err != nil && err != io.EOF {
+ 		return nil, err
++	}
++	if n == limit {
++		return nil, fmt.Errorf("uncompressed data would be too large (>%d bytes)", maxCompressedSize)
+ 	}
+ 
+ 	err = reader.Close()
+--- /dev/null
++++ b/vendor/gopkg.in/square/go-jose.v2/cve_2024_28180_test.go
+@@ -0,0 +1,28 @@
++package jose
++
++import (
++	"bytes"
++	"testing"
++)
++
++func TestCVE202428180RejectsInflationBomb(t *testing.T) {
++	compressed, err := deflate(bytes.Repeat([]byte("A"), 1000000))
++	if err != nil {
++		t.Fatal(err)
++	}
++	if _, err = inflate(compressed); err == nil {
++		t.Fatal("accepted excessive decompression ratio above 250000 bytes")
++	}
++}
++
++func TestCVE202428180PreservesBoundedPayload(t *testing.T) {
++	input := bytes.Repeat([]byte("A"), 250000)
++	compressed, err := deflate(input)
++	if err != nil {
++		t.Fatal(err)
++	}
++	actual, err := inflate(compressed)
++	if err != nil || !bytes.Equal(actual, input) {
++		t.Fatalf("bounded payload did not roundtrip: %v", err)
++	}
++}

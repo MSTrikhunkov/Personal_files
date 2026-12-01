@@ -1,0 +1,44 @@
+--- a/pkg/api/avatar/avatar.go
++++ b/pkg/api/avatar/avatar.go
+@@ -78,7 +78,7 @@
+ }
+ 
+ func (a *Avatar) update(ctx context.Context, baseUrl string) error {
+-	return avatarFetch(ctx, a, baseUrl)
++	return avatarFetch(ctx, a, baseUrl+a.hash+"?")
+ }
+ 
+ func (a *Avatar) GetIsCustom() bool {
+--- /dev/null
++++ b/pkg/api/avatar/avatar_request_test.go
+@@ -0,0 +1,30 @@
++package avatar
++
++import (
++	"context"
++	"net/http"
++	"net/http/httptest"
++	"testing"
++)
++
++func TestAvatarRequestPreservesHash(t *testing.T) {
++	hash := "9e107d9d372bb6826bd81d3542a419d6"
++	requests := 0
++	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
++		requests++
++		if r.URL.Path != "/avatar/"+hash {
++			t.Errorf("missing avatar hash: %s", r.URL.Path)
++		}
++		if r.URL.RawQuery == "" {
++			t.Error("missing avatar parameters")
++		}
++		_, _ = w.Write([]byte("image"))
++	}))
++	defer server.Close()
++	if err := New(hash).update(context.Background(), server.URL+"/avatar/"); err != nil {
++		t.Fatal(err)
++	}
++	if requests != 2 {
++		t.Fatalf("got %d requests, want2", requests)
++	}
++}

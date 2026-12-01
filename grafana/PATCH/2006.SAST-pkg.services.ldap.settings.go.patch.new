@@ -1,0 +1,26 @@
+From fe20a1b0a38ffead2890d5f4f02e28d939459d1d Mon Sep 17 00:00:00 2001
+From: Aleksandr Lazorin <lazorin.a.s@sbertech.ru>
+Date: Wed, 18 Nov 2026 11:40:36 +0000
+Subject: [PATCH] pkg.services.ldap.settings.go
+
+---
+ pkg/services/ldap/settings.go | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/pkg/services/ldap/settings.go b/pkg/services/ldap/settings.go
+index 3cd6c19e..885f0abe 100644
+--- a/pkg/services/ldap/settings.go
++++ b/pkg/services/ldap/settings.go
+@@ -89,7 +89,8 @@ func GetConfig(cfg *setting.Cfg) (*Config, error) {
+ 		if !cfg.LDAPAuthEnabled {
+ 			return nil, nil
+ 		}
+-	} else if !cfg.LDAPAuthEnabled {
++	// https://svace-slo.prod.sbt/r/01a17dac-506e-7f31-9083-869c04f09938
++	} else if cfg == nil || !cfg.LDAPAuthEnabled {
+ 		return nil, nil
+ 	}
+ 
+-- 
+2.47.3
+

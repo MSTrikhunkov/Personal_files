@@ -1,0 +1,26 @@
+From 9ab02a36ae5c052d28c6ba41624286411477234e Mon Sep 17 00:00:00 2001
+From: Aleksandr Lazorin <lazorin.a.s@sbertech.ru>
+Date: Wed, 18 Nov 2026 11:40:36 +0000
+Subject: [PATCH] pkg.tsdb.azuremonitor.metrics.migrations.go
+
+---
+ pkg/tsdb/azuremonitor/metrics/migrations.go | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/pkg/tsdb/azuremonitor/metrics/migrations.go b/pkg/tsdb/azuremonitor/metrics/migrations.go
+index ba814341..143892f9 100644
+--- a/pkg/tsdb/azuremonitor/metrics/migrations.go
++++ b/pkg/tsdb/azuremonitor/metrics/migrations.go
+@@ -13,6 +13,9 @@ func MigrateDimensionFilters(filters []dataquery.AzureMetricDimension) []dataque
+ 		// nolint:staticcheck
+ 		if filter.Filter == nil && filter.Filters != nil {
+ 			newFilters = append(newFilters, newFilter)
++		// https://svace-slo.prod.sbt/r/01a17dac-506f-7335-86da-fd258c53cad0
++		} else if filter.Filter == nil {
++			newFilters = append(newFilters, newFilter)
+ 		} else {
+ 			// nolint:staticcheck
+ 			oldFilter := *filter.Filter
+-- 
+2.47.3
+

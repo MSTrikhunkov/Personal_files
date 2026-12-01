@@ -1,0 +1,27 @@
+From 4469ffdbcf9fbc606cc4d46327fe5396a0f0f5d4 Mon Sep 17 00:00:00 2001
+From: Aleksandr Lazorin <lazorin.a.s@sbertech.ru>
+Date: Wed, 18 Nov 2026 11:40:35 +0000
+Subject: [PATCH] pkg.infra.metrics.service.go
+
+---
+ pkg/infra/metrics/service.go | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/pkg/infra/metrics/service.go b/pkg/infra/metrics/service.go
+index f62ad23f..ed12e577 100644
+--- a/pkg/infra/metrics/service.go
++++ b/pkg/infra/metrics/service.go
+@@ -120,6 +120,10 @@ func (g *addPrefixWrapper) Gather() ([]*dto.MetricFamily, error) {
+ 			}
+ 		}
+ 		// keep track of names to detect duplicates
++		// https://svace-slo.prod.sbt/r/01a17dac-506f-71dd-843d-89cd2626d8b7
++		if m.Name == nil {
++			continue
++		}
+ 		names[*m.Name] = struct{}{}
+ 	}
+ 
+-- 
+2.47.3
+

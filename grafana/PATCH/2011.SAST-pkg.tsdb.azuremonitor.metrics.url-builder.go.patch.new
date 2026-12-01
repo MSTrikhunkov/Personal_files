@@ -1,0 +1,27 @@
+From 80ac29beca66fba09ec549b1017b6f17d79085d2 Mon Sep 17 00:00:00 2001
+From: Aleksandr Lazorin <lazorin.a.s@sbertech.ru>
+Date: Wed, 18 Nov 2026 11:40:37 +0000
+Subject: [PATCH] pkg.tsdb.azuremonitor.metrics.url-builder.go
+
+---
+ pkg/tsdb/azuremonitor/metrics/url-builder.go | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/pkg/tsdb/azuremonitor/metrics/url-builder.go b/pkg/tsdb/azuremonitor/metrics/url-builder.go
+index 1d1b015e..70717ff4 100644
+--- a/pkg/tsdb/azuremonitor/metrics/url-builder.go
++++ b/pkg/tsdb/azuremonitor/metrics/url-builder.go
+@@ -66,6 +66,10 @@ func (params *urlBuilder) buildResourceURI() (*string, error) {
+ 	}
+ 
+ 	for i, namespace := range metricNamespaceArray {
++		// https://svace-slo.prod.sbt/r/01a17dac-5070-74ce-aae3-bda86f12d929
++		if i >= len(resourceNameArray) {
++			break
++		}
+ 		urlArray = append(urlArray, namespace, resourceNameArray[i])
+ 	}
+ 
+-- 
+2.47.3
+

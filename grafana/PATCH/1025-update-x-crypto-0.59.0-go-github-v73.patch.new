@@ -1,0 +1,105 @@
+diff --git a/go.mod b/go.mod
+--- a/go.mod
++++ b/go.mod
+@@ -1,6 +1,6 @@
+ module github.com/grafana/grafana
+ 
+-go 1.25.0
++go 1.26.0
+ 
+ // Override docker/docker to avoid:
+ // go: github.com/drone-runners/drone-runner-docker@v1.8.2 requires
+@@ -58,7 +58,7 @@
+ 	github.com/gogo/protobuf v1.3.2 // @grafana/alerting-squad-backend
+ 	github.com/golang/mock v1.6.0 // @grafana/alerting-squad-backend
+ 	github.com/golang/snappy v0.0.4 // @grafana/alerting-squad-backend
+-	github.com/google/go-cmp v0.6.0 // @grafana/backend-platform
++	github.com/google/go-cmp v0.7.0 // @grafana/backend-platform
+ 	github.com/google/uuid v1.4.0 // @grafana/backend-platform
+ 	github.com/google/wire v0.5.0 // @grafana/backend-platform
+ 	github.com/gorilla/websocket v1.5.0 // @grafana/grafana-app-platform-squad
+@@ -108,7 +108,7 @@
+ 	go.opentelemetry.io/otel/exporters/jaeger v1.10.0 // @grafana/backend-platform
+ 	go.opentelemetry.io/otel/sdk v1.21.0 // @grafana/backend-platform
+ 	go.opentelemetry.io/otel/trace v1.21.0 // @grafana/backend-platform
+-	golang.org/x/crypto v0.51.0 // @grafana/backend-platform
++	golang.org/x/crypto v0.59.0 // @grafana/backend-platform
+ 	golang.org/x/exp v0.0.0-20230321023759-10a507213a29 // @grafana/alerting-squad-backend
+ 	golang.org/x/net v0.61.0 // @grafana/oss-big-tent @grafana/partner-datasources
+ 	golang.org/x/oauth2 v0.15.0 // @grafana/grafana-authnz-team
+@@ -238,7 +238,7 @@
+ 	github.com/getkin/kin-openapi v0.120.0 // @grafana/grafana-operator-experience-squad
+ 	github.com/golang-migrate/migrate/v4 v4.7.0 // @grafana/backend-platform
+ 	github.com/google/go-github v17.0.0+incompatible // @grafana/grafana-release-guild
+-	github.com/google/go-github/v45 v45.2.0 // @grafana/grafana-release-guild
++	github.com/google/go-github/v73 v73.0.0 // @grafana/grafana-release-guild
+ 	github.com/grafana/codejen v0.0.3 // @grafana/dataviz-squad
+ 	github.com/grafana/dskit v0.0.0-20230706162620-5081d8ed53e6 // @grafana/backend-platform
+ 	github.com/huandu/xstrings v1.3.1 // @grafana/partner-datasources
+diff --git a/go.sum b/go.sum
+--- a/go.sum
++++ b/go.sum
+@@ -1687,12 +1687,12 @@
+ github.com/google/go-cmp v0.5.7/go.mod h1:n+brtR0CgQNWTVd5ZUFpTBC8YFBDLK/h/bpaJ8/DtOE=
+ github.com/google/go-cmp v0.5.8/go.mod h1:17dUlkBOakJ0+DkrSSNjCkIjxS6bF9zb3elmeNGIjoY=
+ github.com/google/go-cmp v0.5.9/go.mod h1:17dUlkBOakJ0+DkrSSNjCkIjxS6bF9zb3elmeNGIjoY=
+-github.com/google/go-cmp v0.6.0 h1:ofyhxvXcZhMsU5ulbFiLKl/XBFqE1GSq7atu8tAmTRI=
+-github.com/google/go-cmp v0.6.0/go.mod h1:17dUlkBOakJ0+DkrSSNjCkIjxS6bF9zb3elmeNGIjoY=
++github.com/google/go-cmp v0.7.0 h1:wk8382ETsv4JYUZwIsn6YpYiWiBsYLSJiTsyBybVuN8=
++github.com/google/go-cmp v0.7.0/go.mod h1:pXiqmnSA92OHEEa9HXL2W4E7lf9JzCmGVUdgjX3N/iU=
+ github.com/google/go-github v17.0.0+incompatible h1:N0LgJ1j65A7kfXrZnUDaYCs/Sf4rEjNlfyDHW9dolSY=
+ github.com/google/go-github v17.0.0+incompatible/go.mod h1:zLgOLi98H3fifZn+44m+umXrS52loVEgC2AApnigrVQ=
+-github.com/google/go-github/v45 v45.2.0 h1:5oRLszbrkvxDDqBCNj2hjDZMKmvexaZ1xw/FCD+K3FI=
+-github.com/google/go-github/v45 v45.2.0/go.mod h1:FObaZJEDSTa/WGCzZ2Z3eoCDXWJKMenWWTrd8jrta28=
++github.com/google/go-github/v73 v73.0.0 h1:aR+Utnh+Y4mMkS+2qLQwcQ/cF9mOTpdwnzlaw//rG24=
++github.com/google/go-github/v73 v73.0.0/go.mod h1:fa6w8+/V+edSU0muqdhCVY7Beh1M8F1IlQPZIANKIYw=
+ github.com/google/go-jsonnet v0.16.0/go.mod h1:sOcuej3UW1vpPTZOr8L7RQimqai1a57bt5j22LzGZCw=
+ github.com/google/go-querystring v1.0.0/go.mod h1:odCYkC5MyYFN7vkCjXpyrEuKhc/BUO6wN/zVPAxq5ck=
+ github.com/google/go-querystring v1.1.0 h1:AnCroh3fv4ZBgVIf1Iwtovgjaw/GiKJo8M8yD/fhyJ8=
+@@ -3130,8 +3130,8 @@
+ golang.org/x/crypto v0.9.0/go.mod h1:yrmDGqONDYtNj3tH8X9dzUun2m2lzPa9ngI6/RUPGR0=
+ golang.org/x/crypto v0.13.0/go.mod h1:y6Z2r+Rw4iayiXXAIxJIDAJ1zMW4yaTpebo8fPOliYc=
+ golang.org/x/crypto v0.14.0/go.mod h1:MVFd36DqK4CsrnJYDkBA3VC4m2GkXAM0PvzMCn4JQf4=
+-golang.org/x/crypto v0.51.0 h1:IBPXwPfKxY7cWQZ38ZCIRPI50YLeevDLlLnyC5wRGTI=
+-golang.org/x/crypto v0.51.0/go.mod h1:8AdwkbraGNABw2kOX6YFPs3WM22XqI4EXEd8g+x7Oc8=
++golang.org/x/crypto v0.59.0 h1:xS2jhqYbzNrpvkWP2YTDf4TJwBy3ykR03i8vFDxEc7c=
++golang.org/x/crypto v0.59.0/go.mod h1:veDyUwATGs3c+vN3VfTbzViMGXeTBk3WyhBOkn+F/4U=
+ golang.org/x/exp v0.0.0-20180321215751-8460e604b9de/go.mod h1:CJ0aWSM057203Lf6IL+f9T1iT9GByDxfZKAQTCR3kQA=
+ golang.org/x/exp v0.0.0-20180807140117-3d87b88a115f/go.mod h1:CJ0aWSM057203Lf6IL+f9T1iT9GByDxfZKAQTCR3kQA=
+ golang.org/x/exp v0.0.0-20190121172915-509febef88a4/go.mod h1:CJ0aWSM057203Lf6IL+f9T1iT9GByDxfZKAQTCR3kQA=
+diff --git a/pkg/build/git/git.go b/pkg/build/git/git.go
+--- a/pkg/build/git/git.go
++++ b/pkg/build/git/git.go
+@@ -7,7 +7,7 @@
+ 	"net/http"
+ 	"regexp"
+ 
+-	"github.com/google/go-github/v45/github"
++	"github.com/google/go-github/v73/github"
+ 	"golang.org/x/oauth2"
+ 
+ 	"github.com/grafana/grafana/pkg/build/stringutil"
+diff --git a/pkg/build/git/git_checks_test.go b/pkg/build/git/git_checks_test.go
+--- a/pkg/build/git/git_checks_test.go
++++ b/pkg/build/git/git_checks_test.go
+@@ -5,7 +5,7 @@
+ 	"errors"
+ 	"testing"
+ 
+-	"github.com/google/go-github/v45/github"
++	"github.com/google/go-github/v73/github"
+ 	"github.com/stretchr/testify/require"
+ 
+ 	"github.com/grafana/grafana/pkg/build/git"
+diff --git a/pkg/build/git/git_issues_test.go b/pkg/build/git/git_issues_test.go
+--- a/pkg/build/git/git_issues_test.go
++++ b/pkg/build/git/git_issues_test.go
+@@ -5,7 +5,7 @@
+ 	"errors"
+ 	"testing"
+ 
+-	"github.com/google/go-github/v45/github"
++	"github.com/google/go-github/v73/github"
+ 	"github.com/stretchr/testify/require"
+ 
+ 	"github.com/grafana/grafana/pkg/build/git"

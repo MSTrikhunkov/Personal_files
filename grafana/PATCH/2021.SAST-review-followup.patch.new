@@ -1,0 +1,65 @@
+Local follow-up to 2026-12-01 source review; no new regression tests.
+
+--- a/vendor/github.com/urfave/cli/v2/command.go
++++ b/vendor/github.com/urfave/cli/v2/command.go
+@@ -238,6 +238,9 @@
+ 
+ 			if hasDefault {
+ 				dc := cCtx.App.Command(cCtx.App.DefaultCommand)
++				if dc == nil {
++					return fmt.Errorf("default command %q not found", cCtx.App.DefaultCommand)
++				}
+ 				defaultHasSubcommands = len(dc.Subcommands) > 0
+ 				for _, dcSub := range dc.Subcommands {
+ 					if checkStringSliceIncludes(name, dcSub.Names()) {
+--- a/pkg/middleware/recovery.go
++++ b/pkg/middleware/recovery.go
+@@ -136,6 +136,10 @@
+ 					if c.Resp.Written() {
+ 						return
+ 					}
++					if ctx == nil {
++						http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
++						return
++					}
+ 
+ 					assets, _ := webassets.GetWebAssets(cfg)
+ 					if assets == nil {
+@@ -170,7 +174,7 @@
+ 						}
+ 
+ 						ctx.JSON(500, resp)
+-					// https://svace-slo.prod.sbt/r/01a17dac-506e-7c72-bc16-ec22790cafe7
++						// https://svace-slo.prod.sbt/r/01a17dac-506e-7c72-bc16-ec22790cafe7
+ 					} else if ctx != nil {
+ 						ctx.HTML(500, cfg.ErrTemplateName, data)
+ 					}
+--- a/pkg/api/frontendsettings.go
++++ b/pkg/api/frontendsettings.go
+@@ -356,6 +356,9 @@
+ 		} else {
+ 			dsDTO.JSONData = ds.JsonData.MustMap()
+ 		}
++		if dsDTO.JSONData == nil {
++			dsDTO.JSONData = make(map[string]any)
++		}
+ 
+ 		if ds.Access == datasources.DS_ACCESS_DIRECT {
+ 			if ds.BasicAuth {
+--- a/pkg/tsdb/azuremonitor/metrics/url-builder.go
++++ b/pkg/tsdb/azuremonitor/metrics/url-builder.go
+@@ -65,11 +65,10 @@
+ 		provider,
+ 	}
+ 
++	if len(metricNamespaceArray) != len(resourceNameArray) {
++		return nil, fmt.Errorf("metric namespace has %d resource types but resource name has %d components", len(metricNamespaceArray), len(resourceNameArray))
++	}
+ 	for i, namespace := range metricNamespaceArray {
+-		// https://svace-slo.prod.sbt/r/01a17dac-5070-74ce-aae3-bda86f12d929
+-		if i >= len(resourceNameArray) {
+-			break
+-		}
+ 		urlArray = append(urlArray, namespace, resourceNameArray[i])
+ 	}
+ 

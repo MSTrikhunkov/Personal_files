@@ -1,0 +1,226 @@
+Apply in SPECS with patch -p1 before rpmbuild; this is not a source-tree patch.
+
+--- a/grafana.spec
++++ b/grafana.spec
+@@ -59,14 +59,109 @@
+ Source9:          grafana.fc
+ Source10:         grafana.if
+ 
+-# Patch declarations are supplied by the external spec patch.
++Patch1: 0001-update-grafana-cli-script-with-distro-specific-paths.patch
++Patch2: 0002-add-manpages.patch
++Patch3: 0003-update-default-configuration.patch
++Patch4: 0004-remove-unused-backend-dependencies.patch
++Patch5: 0005-remove-unused-frontend-crypto.patch
++Patch6: 0006-skip-marketplace-plugin-install-test.patch
++Patch7: 0007-redact-weak-ciphers.patch
++Patch8: 0008-replace-faulty-slices-sort.patch
++Patch9: 0009-update-wrappers-and-systemd-with-distro-paths.patch
++Patch10: 0010-remove-bcrypt-references.patch
++Patch11: 0011-fix-dompurify-CVE.patch
++Patch12: 0012-fix-jwt-CVE.patch
++Patch13: 0013-fix-CVE-2025-4123.patch
++Patch14: 0014-Fix-CVE-2026-21721.patch
++Patch15: 0015-Fix-CVE-2026-27877.patch
++Patch16: 0016-fix-x-net-CVE.patch
++Patch17: 0017-fix-CVE-2026-42127.patch
++Patch18: 0018-fix-CVE-2026-33376.patch
++Patch19: 0019-fix-CVE-2026-33377.patch
++Patch20: 0020-fix-CVE-2026-8609.patch
++Patch21: 0021-fix-CVE-2026-33382.patch
++Patch22: 1001-add-optional-mTLS-for-HTTPS-and-HTTP-2.patch
++Patch23: 1002-fix-go-mod-x-net-v0.61.0.patch
++Patch24: 1003-fix-CVE-2026-17183.patch
++Patch101: 1004-fix-CVE-2025-3415.patch
++Patch102: 1005-fix-CVE-2026-106472.patch
++Patch103: 1006-fix-CVE-2026-106475.patch
++Patch104: 1007-fix-CVE-2026-107365.patch
++Patch105: 1008-fix-CVE-2024-10452.patch
++Patch106: 1009-fix-CVE-2025-1088.patch
++Patch107: 1010-fix-CVE-2026-21720.patch
++Patch113: 1011-fix-CVE-2025-3454.patch
++Patch114: 1012-fix-CVE-2025-6023.patch
++Patch116: 1013-fix-CVE-2026-10601-42129.patch
++Patch117: 1014-fix-CVE-2026-14199.patch
++Patch119: 1015-fix-CVE-2026-21722.patch
++Patch122: 1016-fix-CVE-2026-21727.patch
++Patch124: 1017-fix-CVE-2026-28376.patch
++Patch125: 1018-fix-CVE-2026-28379.patch
++Patch127: 1019-fix-CVE-2026-28383.patch
++Patch128: 1020-fix-CVE-2026-33378.patch
++Patch129: 1021-fix-CVE-2026-33381.patch
++Patch130: 1022-update-golang-x-text-0.41.0.patch
++Patch131: 1023-update-cloudflare-circl-1.6.3.patch
++Patch132: 1024-update-goxmldsig-1.6.1.patch
++Patch133: 1025-update-x-crypto-0.59.0-go-github-v73.patch
++Patch134: 1026-update-go-jose-v4.1.9.patch
++Patch150: 1027-update-go-deps-vendor.patch
++Patch201: 1028-fix-CVE-2026-79656.patch
++Patch202: 1029-fix-CVE-2026-93294.patch
++Patch203: 1030-fix-CVE-2026-88858.patch
++Patch204: 1031-fix-CVE-2026-88967.patch
++Patch108: 1032-fix-CVE-2026-28380.patch
++Patch109: 1033-fix-CVE-2026-28374.patch
++Patch110: 1034-fix-CVE-2026-82014.patch
++Patch111: 1035-fix-CVE-2026-102589.patch
++Patch115: 1036-fix-CVE-2026-9703.patch
++Patch118: 1037-fix-CVE-2024-11741.patch
++Patch1001: 1038-vendor-patch-removed-backend-crypto.patch
++Patch1003: 1003-vendor-skip-goldenfiles-tests.patch
++Patch1006: 1039-fix-CVE-2026-21723-template-limit.patch
++Patch1007: 1040-vendor-fix-CVE-2024-8986-sdk-build-info.patch
++Patch45000: 2000.SAST-pkg.api.login.go.patch
++Patch45001: 2001.SAST-pkg.cmd.grafana-cli.commands.conflict_user_command.go.patch
++Patch45002: 2002.SAST-pkg.expr.mathexp.reduce.go.patch
++Patch45003: 2003.SAST-pkg.infra.metrics.service.go.patch
++Patch45004: 2004.SAST-pkg.middleware.recovery.go.patch
++Patch45005: 2005.SAST-pkg.services.dashboards.models.go.patch
++Patch45006: 2006.SAST-pkg.services.ldap.settings.go.patch
++Patch45007: 2007.SAST-pkg.services.ngalert.api.tooling.definitions.alertmanager.go.patch
++Patch45008: 2008.SAST-pkg.tsdb.azuremonitor.azuremonitor.go.patch
++Patch45009: 2009.SAST-pkg.tsdb.azuremonitor.loganalytics.azure-log-analytics-datasource.go.patch
++Patch45010: 2010.SAST-pkg.tsdb.azuremonitor.metrics.migrations.go.patch
++Patch45011: 2011.SAST-pkg.tsdb.azuremonitor.metrics.url-builder.go.patch
++Patch45012: 2012.SAST-pkg.tsdb.influxdb.influxql.converter.converter.go.patch
++
++Patch1041: 1041-fix-jwt-v5-CVE-2025-30204.patch
++Patch1042: 1042-fix-CVE-2026-17033-alert-source-url.patch
++Patch1043: 1043-fix-CVE-2026-128085-otel-attribute-limit.patch
++Patch1044: 1044-fix-CVE-2026-81870-otel-config-log.patch
++Patch1045: 1045-fix-CVE-2026-128086-otel-lazy-baggage.patch
++Patch1046: 1046-limit-square-go-jose-v2-decompression.patch
++Patch1048: 1048-fix-avatar-request-hash-regression.patch
++Patch1049: 1049-fix-CVE-2026-21722-fail-closed-time-range.patch
++Patch1050: 1050-fix-CVE-2025-12141-protect-retained-secret-destinations.patch
++Patch1051: 1051-fix-legacy-DingDing-VictorOps-secret-URLs.patch
++Patch2013: 2013.SAST-node-gyp-cmake-external-objects.patch
++Patch2014: 2014.SAST-vendor-runtime-errors.patch
++Patch2015: 2015.SAST-firstparty-runtime-errors.patch
++Patch2016: 2016.SAST-firstparty-validation-and-time-ranges.patch
++Patch2017: 2017.SAST-vendor-result-validation.patch
++Patch2019: 2019.SAST-remove-redundant-error-checks.patch
++Patch1052: 1052-fix-GO-2026-6278-websocket-mask.patch
++Patch2021: 2021.SAST-review-followup.patch
++Patch1053: 1053-fix-CVE-review-followup.patch
++Patch2020: 2020.SAST-prometheus-wal-decode-error.patch
+ 
+ # Intersection of go_arches and nodejs_arches
+ ExclusiveArch:    %{grafana_arches}
+ 
+ BuildRequires:    systemd
+ BuildRequires:    systemd-rpm-macros
+-BuildRequires:    golang
++BuildRequires:    golang >= 1.27.4
+ BuildRequires:    go-srpm-macros
+ %if 0%{?rhel} >= 9
+ BuildRequires:    go-rpm-macros
+@@ -736,7 +831,108 @@
+ %setup -q -T -D -b 2
+ %endif
+ 
+-# Patch application is supplied by the external spec patch.
++%patch -P 1 -p1
++%patch -P 2 -p1
++%patch -P 3 -p1
++%patch -P 4 -p1
++%patch -P 5 -p1
++%patch -P 6 -p1
++%patch -P 7 -p1
++%patch -P 8 -p1
++%patch -P 9 -p1
++%patch -P 10 -p1
++%patch -P 11 -p1
++%patch -P 12 -p1
++%patch -P 13 -p1
++%patch -P 14 -p1
++%patch -P 15 -p1
++%patch -P 16 -p1
++%patch -P 17 -p1
++%patch -P 18 -p1
++%patch -P 19 -p1
++%patch -P 20 -p1
++%patch -P 21 -p1
++%patch -P 22 -p1
++%patch -P 23 -p1
++%patch -P 24 -p1
++%patch -P 101 -p1
++%patch -P 102 -p1
++%patch -P 103 -p1
++%patch -P 104 -p1
++%patch -P 105 -p1
++%patch -P 106 -p1
++%patch -P 107 -p1
++%patch -P 113 -p1
++%patch -P 114 -p1
++%patch -P 116 -p1
++%patch -P 117 -p1
++%patch -P 119 -p1
++%patch -P 122 -p1
++%patch -P 124 -p1
++%patch -P 125 -p1
++%patch -P 127 -p1
++%patch -P 128 -p1
++%patch -P 129 -p1
++%patch -P 130 -p1
++%patch -P 131 -p1
++%patch -P 132 -p1
++%patch -P 133 -p1
++%patch -P 134 -p1
++%patch -P 150 -p1
++%patch -P 201 -p1
++%patch -P 202 -p1
++%patch -P 203 -p1
++%patch -P 204 -p1
++%patch -P 108 -p1
++%patch -P 109 -p1
++%patch -P 110 -p1
++%patch -P 111 -p1
++%patch -P 115 -p1
++%patch -P 118 -p1
++
++%patch -P 1001 -p1
++%ifarch s390x i686 armv7hl
++%patch -P 1003 -p1
++%endif
++%patch -P 1006 -p1
++%patch -P 1007 -p1
++
++
++# SAST fixes (pkghelp autogen)
++%patch -P 45000 -p1
++%patch -P 45001 -p1
++%patch -P 45002 -p1
++%patch -P 45003 -p1
++%patch -P 45004 -p1
++%patch -P 45005 -p1
++%patch -P 45006 -p1
++%patch -P 45007 -p1
++%patch -P 45008 -p1
++%patch -P 45009 -p1
++%patch -P 45010 -p1
++%patch -P 45011 -p1
++%patch -P 45012 -p1
++
++%patch -P 1041 -p1
++%patch -P 1042 -p1
++%patch -P 1043 -p1
++%patch -P 1044 -p1
++%patch -P 1045 -p1
++%patch -P 1046 -p1
++%patch -P 1048 -p1
++%patch -P 1049 -p1
++%patch -P 1050 -p1
++%patch -P 1051 -p1
++%patch -P 2013 -p1
++%patch -P 2014 -p1
++%patch -P 2015 -p1
++%patch -P 2016 -p1
++%patch -P 2017 -p1
++%patch -P 2019 -p1
++%patch -P 1052 -p1
++%patch -P 2020 -p1
++%patch -P 1053 -p1
++%patch -P 2021 -p1
+ 
+ %build
+ # Build the frontend

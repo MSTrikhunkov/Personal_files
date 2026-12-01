@@ -1,0 +1,14 @@
+{
+  "source_sha256": {
+    "vendor/github.com/golang-jwt/jwt/v4/parser.go": "c611cf90c90b481ab5b2f13b4c835a24252493931fb31bffe1c41c06f3311358",
+    "vendor/github.com/golang-jwt/jwt/v5/parser.go": "0d3f7c40ca7241597e6a60de5421033ef92f5aa8e5e761ce7fbffe4ef228d689",
+    "vendor/github.com/gorilla/websocket/conn.go": "5819d40c8615b067adeb884f9fad2decf35e1e57634df5bdac3e7280eb415d39"
+  },
+  "checks": "JWT fixed three-element split; websocket crypto/rand mask; full patch chain exit 0.",
+  "compilation": {
+    "command": "go build -mod=vendor ./vendor/github.com/golang-jwt/jwt/v4 ./vendor/github.com/golang-jwt/jwt/v5 ./vendor/github.com/gorilla/websocket",
+    "exit_code": 0,
+    "toolchain": "go1.27.4 darwin/arm64",
+    "network": "GOPROXY=off GOSUMDB=off"
+  }
+}

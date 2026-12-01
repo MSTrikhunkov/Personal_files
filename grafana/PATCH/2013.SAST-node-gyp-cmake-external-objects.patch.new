@@ -1,0 +1,56 @@
+Fix node-gyp CMake object-file classification in both bundled versions. SAST pages46.
+
+--- a/.yarn/unplugged/node-gyp-npm-8.3.0-11e93b166f/node_modules/node-gyp/gyp/pylib/gyp/generator/cmake.py
++++ b/.yarn/unplugged/node-gyp-npm-8.3.0-11e93b166f/node_modules/node-gyp/gyp/pylib/gyp/generator/cmake.py
+@@ -866,7 +866,7 @@
+         # Mark object sources as linkable.
+         if linkable_sources_name:
+             output.write("set_source_files_properties(")
+-            WriteVariable(output, other_sources_name, "")
++            WriteVariable(output, linkable_sources_name, "")
+             output.write(' PROPERTIES EXTERNAL_OBJECT "TRUE")\n')
+ 
+         # Output directory
+--- /dev/null
++++ b/.yarn/unplugged/node-gyp-npm-8.3.0-11e93b166f/node_modules/node-gyp/test/test-sast-cmake.py
+@@ -0,0 +1,13 @@
++from pathlib import Path
++import subprocess,tempfile,sys
++root=Path(__file__).resolve().parents[1]
++with tempfile.TemporaryDirectory(prefix='grafana-gyp-test-') as tmp:
++ p=Path(tmp)
++ (p/'test.gyp').write_text("{'targets':[{'target_name':'example','type':'static_library','sources':['file.c','external.o','info.h']}]}\n")
++ r=subprocess.run([sys.executable,str(root/'gyp/gyp_main.py'),'-f','cmake-linux','--depth=.','test.gyp'],cwd=p,capture_output=True,text=True)
++ assert r.returncode==0,r.stdout+r.stderr
++ files=list(p.rglob('CMakeLists.txt'));assert files
++ text='\n'.join(x.read_text() for x in files)
++ expected='set_source_files_properties(${example__linkable_srcs} PROPERTIES EXTERNAL_OBJECT "TRUE")'
++ assert expected in text, text
++ print(root.name,'object files marked EXTERNAL_OBJECT: PASS')
+--- a/.yarn/unplugged/node-gyp-npm-9.0.0-0eccfca4d1/node_modules/node-gyp/gyp/pylib/gyp/generator/cmake.py
++++ b/.yarn/unplugged/node-gyp-npm-9.0.0-0eccfca4d1/node_modules/node-gyp/gyp/pylib/gyp/generator/cmake.py
+@@ -866,7 +866,7 @@
+         # Mark object sources as linkable.
+         if linkable_sources_name:
+             output.write("set_source_files_properties(")
+-            WriteVariable(output, other_sources_name, "")
++            WriteVariable(output, linkable_sources_name, "")
+             output.write(' PROPERTIES EXTERNAL_OBJECT "TRUE")\n')
+ 
+         # Output directory
+--- /dev/null
++++ b/.yarn/unplugged/node-gyp-npm-9.0.0-0eccfca4d1/node_modules/node-gyp/test/test-sast-cmake.py
+@@ -0,0 +1,13 @@
++from pathlib import Path
++import subprocess,tempfile,sys
++root=Path(__file__).resolve().parents[1]
++with tempfile.TemporaryDirectory(prefix='grafana-gyp-test-') as tmp:
++ p=Path(tmp)
++ (p/'test.gyp').write_text("{'targets':[{'target_name':'example','type':'static_library','sources':['file.c','external.o','info.h']}]}\n")
++ r=subprocess.run([sys.executable,str(root/'gyp/gyp_main.py'),'-f','cmake-linux','--depth=.','test.gyp'],cwd=p,capture_output=True,text=True)
++ assert r.returncode==0,r.stdout+r.stderr
++ files=list(p.rglob('CMakeLists.txt'));assert files
++ text='\n'.join(x.read_text() for x in files)
++ expected='set_source_files_properties(${example__linkable_srcs} PROPERTIES EXTERNAL_OBJECT "TRUE")'
++ assert expected in text, text
++ print(root.name,'object files marked EXTERNAL_OBJECT: PASS')

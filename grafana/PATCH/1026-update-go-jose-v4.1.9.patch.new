@@ -1,0 +1,550 @@
+diff --git a/pkg/extensions/main.go b/pkg/extensions/main.go
+--- a/pkg/extensions/main.go
++++ b/pkg/extensions/main.go
+@@ -11,7 +11,7 @@
+ 	_ "github.com/beevik/etree"
+ 	_ "github.com/blugelabs/bluge"
+ 	_ "github.com/blugelabs/bluge_segment_api"
+-	_ "github.com/go-jose/go-jose/v3"
++	_ "github.com/go-jose/go-jose/v4"
+ 	_ "github.com/gobwas/glob"
+ 	_ "github.com/googleapis/gax-go/v2"
+ 	_ "github.com/grafana/dskit/backoff"
+diff --git a/pkg/login/social/connectors/azuread_oauth.go b/pkg/login/social/connectors/azuread_oauth.go
+--- a/pkg/login/social/connectors/azuread_oauth.go
++++ b/pkg/login/social/connectors/azuread_oauth.go
+@@ -10,8 +10,8 @@
+ 	"strings"
+ 	"time"
+ 
+-	jose "github.com/go-jose/go-jose/v3"
+-	"github.com/go-jose/go-jose/v3/jwt"
++	jose "github.com/go-jose/go-jose/v4"
++	"github.com/go-jose/go-jose/v4/jwt"
+ 	"golang.org/x/oauth2"
+ 
+ 	"github.com/grafana/grafana/pkg/infra/remotecache"
+@@ -102,7 +102,7 @@
+ 		return nil, ErrIDTokenNotFound
+ 	}
+ 
+-	parsedToken, err := jwt.ParseSigned(idToken.(string))
++	parsedToken, err := jwt.ParseSigned(idToken.(string), []jose.SignatureAlgorithm{jose.RS256})
+ 	if err != nil {
+ 		return nil, fmt.Errorf("error parsing id token: %w", err)
+ 	}
+@@ -373,7 +373,7 @@
+ 		tenantID := claims.TenantID
+ 		// If tenantID wasn't found in the id_token, parse access token
+ 		if tenantID == "" {
+-			parsedToken, err := jwt.ParseSigned(token.AccessToken)
++			parsedToken, err := jwt.ParseSigned(token.AccessToken, []jose.SignatureAlgorithm{jose.RS256})
+ 			if err != nil {
+ 				return "", fmt.Errorf("error parsing access token: %w", err)
+ 			}
+diff --git a/pkg/login/social/connectors/azuread_oauth_test.go b/pkg/login/social/connectors/azuread_oauth_test.go
+--- a/pkg/login/social/connectors/azuread_oauth_test.go
++++ b/pkg/login/social/connectors/azuread_oauth_test.go
+@@ -11,8 +11,8 @@
+ 	"testing"
+ 	"time"
+ 
+-	"github.com/go-jose/go-jose/v3"
+-	"github.com/go-jose/go-jose/v3/jwt"
++	"github.com/go-jose/go-jose/v4"
++	"github.com/go-jose/go-jose/v4/jwt"
+ 	"github.com/stretchr/testify/require"
+ 	"golang.org/x/oauth2"
+ 
+@@ -744,10 +744,10 @@
+ 						tt.claims.ClaimNames.Groups: {Endpoint: server.URL},
+ 					}
+ 				}
+-				raw, err = jwt.Signed(sig).Claims(cl).Claims(tt.claims).CompactSerialize()
++				raw, err = jwt.Signed(sig).Claims(cl).Claims(tt.claims).Serialize()
+ 				require.NoError(t, err)
+ 			} else {
+-				raw, err = jwt.Signed(sig).Claims(cl).CompactSerialize()
++				raw, err = jwt.Signed(sig).Claims(cl).Serialize()
+ 				require.NoError(t, err)
+ 			}
+ 
+@@ -919,10 +919,10 @@
+ 						tt.claims.ClaimNames.Groups: {Endpoint: server.URL},
+ 					}
+ 				}
+-				raw, err = jwt.Signed(sig).Claims(cl).Claims(tt.claims).CompactSerialize()
++				raw, err = jwt.Signed(sig).Claims(cl).Claims(tt.claims).Serialize()
+ 				require.NoError(t, err)
+ 			} else {
+-				raw, err = jwt.Signed(sig).Claims(cl).CompactSerialize()
++				raw, err = jwt.Signed(sig).Claims(cl).Serialize()
+ 				require.NoError(t, err)
+ 			}
+ 
+diff --git a/pkg/login/social/connectors/google_oauth_test.go b/pkg/login/social/connectors/google_oauth_test.go
+--- a/pkg/login/social/connectors/google_oauth_test.go
++++ b/pkg/login/social/connectors/google_oauth_test.go
+@@ -8,8 +8,8 @@
+ 	"testing"
+ 	"time"
+ 
+-	"github.com/go-jose/go-jose/v3"
+-	"github.com/go-jose/go-jose/v3/jwt"
++	"github.com/go-jose/go-jose/v4"
++	"github.com/go-jose/go-jose/v4/jwt"
+ 	"github.com/stretchr/testify/assert"
+ 	"github.com/stretchr/testify/require"
+ 	"golang.org/x/oauth2"
+@@ -236,7 +236,7 @@
+ 		"email_verified": true,
+ 	}
+ 
+-	raw, err := jwt.Signed(sig).Claims(cl).Claims(idMap).CompactSerialize()
++	raw, err := jwt.Signed(sig).Claims(cl).Claims(idMap).Serialize()
+ 	require.NoError(t, err)
+ 
+ 	tokenWithID := (&oauth2.Token{
+diff --git a/pkg/login/social/connectors/okta_oauth.go b/pkg/login/social/connectors/okta_oauth.go
+--- a/pkg/login/social/connectors/okta_oauth.go
++++ b/pkg/login/social/connectors/okta_oauth.go
+@@ -7,7 +7,8 @@
+ 	"fmt"
+ 	"net/http"
+ 
+-	"github.com/go-jose/go-jose/v3/jwt"
++	"github.com/go-jose/go-jose/v4"
++	"github.com/go-jose/go-jose/v4/jwt"
+ 	"golang.org/x/oauth2"
+ 
+ 	"github.com/grafana/grafana/pkg/login/social"
+@@ -91,7 +92,7 @@
+ 		return nil, fmt.Errorf("no id_token found")
+ 	}
+ 
+-	parsedToken, err := jwt.ParseSigned(idToken.(string))
++	parsedToken, err := jwt.ParseSigned(idToken.(string), []jose.SignatureAlgorithm{jose.RS256})
+ 	if err != nil {
+ 		return nil, fmt.Errorf("error parsing id token: %w", err)
+ 	}
+diff --git a/pkg/services/auth/id.go b/pkg/services/auth/id.go
+--- a/pkg/services/auth/id.go
++++ b/pkg/services/auth/id.go
+@@ -3,7 +3,7 @@
+ import (
+ 	"context"
+ 
+-	"github.com/go-jose/go-jose/v3/jwt"
++	"github.com/go-jose/go-jose/v4/jwt"
+ 
+ 	"github.com/grafana/grafana/pkg/services/auth/identity"
+ 	"github.com/grafana/grafana/pkg/services/datasources"
+diff --git a/pkg/services/auth/idimpl/service.go b/pkg/services/auth/idimpl/service.go
+--- a/pkg/services/auth/idimpl/service.go
++++ b/pkg/services/auth/idimpl/service.go
+@@ -5,7 +5,7 @@
+ 	"fmt"
+ 	"time"
+ 
+-	"github.com/go-jose/go-jose/v3/jwt"
++	"github.com/go-jose/go-jose/v4/jwt"
+ 	"github.com/prometheus/client_golang/prometheus"
+ 	"golang.org/x/sync/singleflight"
+ 
+diff --git a/pkg/services/auth/idimpl/signer.go b/pkg/services/auth/idimpl/signer.go
+--- a/pkg/services/auth/idimpl/signer.go
++++ b/pkg/services/auth/idimpl/signer.go
+@@ -3,8 +3,8 @@
+ import (
+ 	"context"
+ 
+-	"github.com/go-jose/go-jose/v3"
+-	"github.com/go-jose/go-jose/v3/jwt"
++	"github.com/go-jose/go-jose/v4"
++	"github.com/go-jose/go-jose/v4/jwt"
+ 
+ 	"github.com/grafana/grafana/pkg/services/auth"
+ 	"github.com/grafana/grafana/pkg/services/featuremgmt"
+@@ -39,7 +39,7 @@
+ 
+ 	builder := jwt.Signed(signer).Claims(claims.Claims)
+ 
+-	token, err := builder.CompactSerialize()
++	token, err := builder.Serialize()
+ 	if err != nil {
+ 		return "", err
+ 	}
+diff --git a/pkg/services/auth/jwt/auth.go b/pkg/services/auth/jwt/auth.go
+--- a/pkg/services/auth/jwt/auth.go
++++ b/pkg/services/auth/jwt/auth.go
+@@ -6,7 +6,8 @@
+ 	"errors"
+ 	"strings"
+ 
+-	"github.com/go-jose/go-jose/v3/jwt"
++	"github.com/go-jose/go-jose/v4"
++	"github.com/go-jose/go-jose/v4/jwt"
+ 
+ 	"github.com/grafana/grafana/pkg/infra/log"
+ 	"github.com/grafana/grafana/pkg/infra/remotecache"
+@@ -65,11 +66,18 @@
+ 	return strings.ReplaceAll(jwtToken, string(base64.StdPadding), "")
+ }
+ 
++var acceptedSignatureAlgorithms = []jose.SignatureAlgorithm{
++	jose.RS256, jose.RS384, jose.RS512,
++	jose.PS256, jose.PS384, jose.PS512,
++	jose.ES256, jose.ES384, jose.ES512,
++	jose.EdDSA,
++}
++
+ func (s *AuthService) Verify(ctx context.Context, strToken string) (JWTClaims, error) {
+ 	s.log.Debug("Parsing JSON Web Token")
+ 
+ 	strToken = sanitizeJWT(strToken)
+-	token, err := jwt.ParseSigned(strToken)
++	token, err := jwt.ParseSigned(strToken, acceptedSignatureAlgorithms)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+@@ -106,7 +114,7 @@
+ // HasSubClaim checks if the provided JWT token contains a non-empty "sub" claim.
+ // Returns true if it contains, otherwise returns false.
+ func HasSubClaim(jwtToken string) bool {
+-	parsed, err := jwt.ParseSigned(sanitizeJWT(jwtToken))
++	parsed, err := jwt.ParseSigned(sanitizeJWT(jwtToken), acceptedSignatureAlgorithms)
+ 	if err != nil {
+ 		return false
+ 	}
+diff --git a/pkg/services/auth/jwt/auth_test.go b/pkg/services/auth/jwt/auth_test.go
+--- a/pkg/services/auth/jwt/auth_test.go
++++ b/pkg/services/auth/jwt/auth_test.go
+@@ -13,8 +13,8 @@
+ 	"testing"
+ 	"time"
+ 
+-	jose "github.com/go-jose/go-jose/v3"
+-	"github.com/go-jose/go-jose/v3/jwt"
++	jose "github.com/go-jose/go-jose/v4"
++	"github.com/go-jose/go-jose/v4/jwt"
+ 	"github.com/stretchr/testify/assert"
+ 	"github.com/stretchr/testify/require"
+ 
+diff --git a/pkg/services/auth/jwt/key_sets.go b/pkg/services/auth/jwt/key_sets.go
+--- a/pkg/services/auth/jwt/key_sets.go
++++ b/pkg/services/auth/jwt/key_sets.go
+@@ -18,7 +18,7 @@
+ 	"strings"
+ 	"time"
+ 
+-	jose "github.com/go-jose/go-jose/v3"
++	jose "github.com/go-jose/go-jose/v4"
+ 
+ 	"github.com/grafana/grafana/pkg/infra/log"
+ 	"github.com/grafana/grafana/pkg/infra/remotecache"
+diff --git a/pkg/services/auth/jwt/rsa_keys_test.go b/pkg/services/auth/jwt/rsa_keys_test.go
+--- a/pkg/services/auth/jwt/rsa_keys_test.go
++++ b/pkg/services/auth/jwt/rsa_keys_test.go
+@@ -6,7 +6,7 @@
+ 	"encoding/pem"
+ 	"fmt"
+ 
+-	jose "github.com/go-jose/go-jose/v3"
++	jose "github.com/go-jose/go-jose/v4"
+ )
+ 
+ var rsaKeys [3]*rsa.PrivateKey
+diff --git a/pkg/services/auth/jwt/signing_test.go b/pkg/services/auth/jwt/signing_test.go
+--- a/pkg/services/auth/jwt/signing_test.go
++++ b/pkg/services/auth/jwt/signing_test.go
+@@ -3,8 +3,8 @@
+ import (
+ 	"testing"
+ 
+-	jose "github.com/go-jose/go-jose/v3"
+-	"github.com/go-jose/go-jose/v3/jwt"
++	jose "github.com/go-jose/go-jose/v4"
++	"github.com/go-jose/go-jose/v4/jwt"
+ 	"github.com/stretchr/testify/require"
+ )
+ 
+@@ -18,7 +18,7 @@
+ 	}
+ 	sig, err := jose.NewSigner(jose.SigningKey{Algorithm: jose.PS512, Key: key}, (opts).WithType("JWT"))
+ 	require.NoError(t, err)
+-	token, err := jwt.Signed(sig).Claims(claims).CompactSerialize()
++	token, err := jwt.Signed(sig).Claims(claims).Serialize()
+ 	require.NoError(t, err)
+ 	return token
+ }
+@@ -40,7 +40,7 @@
+ 
+ 	sig, err := jose.NewSigner(jose.SigningKey{Algorithm: "none", Key: noneSigner{}}, (&jose.SignerOptions{}).WithType("JWT"))
+ 	require.NoError(t, err)
+-	token, err := jwt.Signed(sig).Claims(claims).CompactSerialize()
++	token, err := jwt.Signed(sig).Claims(claims).Serialize()
+ 	require.NoError(t, err)
+ 	return token
+ }
+diff --git a/pkg/services/auth/jwt/validation.go b/pkg/services/auth/jwt/validation.go
+--- a/pkg/services/auth/jwt/validation.go
++++ b/pkg/services/auth/jwt/validation.go
+@@ -6,7 +6,7 @@
+ 	"reflect"
+ 	"time"
+ 
+-	"github.com/go-jose/go-jose/v3/jwt"
++	"github.com/go-jose/go-jose/v4/jwt"
+ )
+ 
+ func (s *AuthService) initClaimExpectations() error {
+@@ -35,13 +35,13 @@
+ 			case []any:
+ 				for _, val := range value {
+ 					if v, ok := val.(string); ok {
+-						s.expectRegistered.Audience = append(s.expectRegistered.Audience, v)
++						s.expectRegistered.AnyAudience = append(s.expectRegistered.AnyAudience, v)
+ 					} else {
+ 						return fmt.Errorf("%q expectation contains value with invalid type %T, string expected", key, val)
+ 					}
+ 				}
+ 			case string:
+-				s.expectRegistered.Audience = []string{value}
++				s.expectRegistered.AnyAudience = []string{value}
+ 			default:
+ 				return fmt.Errorf("%q expectation has invalid type %T, array or string expected", key, value)
+ 			}
+diff --git a/pkg/services/authn/authnimpl/sync/oauth_token_sync.go b/pkg/services/authn/authnimpl/sync/oauth_token_sync.go
+--- a/pkg/services/authn/authnimpl/sync/oauth_token_sync.go
++++ b/pkg/services/authn/authnimpl/sync/oauth_token_sync.go
+@@ -7,7 +7,8 @@
+ 	"strings"
+ 	"time"
+ 
+-	"github.com/go-jose/go-jose/v3/jwt"
++	"github.com/go-jose/go-jose/v4"
++	"github.com/go-jose/go-jose/v4/jwt"
+ 	"golang.org/x/sync/singleflight"
+ 
+ 	"github.com/grafana/grafana/pkg/infra/localcache"
+@@ -185,7 +186,7 @@
+ 		return time.Time{}, nil
+ 	}
+ 
+-	parsedToken, err := jwt.ParseSigned(token.OAuthIdToken)
++	parsedToken, err := jwt.ParseSigned(token.OAuthIdToken, []jose.SignatureAlgorithm{jose.RS256, jose.RS384, jose.RS512, jose.PS256, jose.PS384, jose.PS512, jose.ES256, jose.ES384, jose.ES512, jose.HS256, jose.HS384, jose.HS512, jose.EdDSA})
+ 	if err != nil {
+ 		return time.Time{}, fmt.Errorf("error parsing id token: %w", err)
+ 	}
+diff --git a/pkg/services/authn/clients/ext_jwt.go b/pkg/services/authn/clients/ext_jwt.go
+--- a/pkg/services/authn/clients/ext_jwt.go
++++ b/pkg/services/authn/clients/ext_jwt.go
+@@ -9,8 +9,8 @@
+ 	"strings"
+ 	"time"
+ 
+-	"github.com/go-jose/go-jose/v3"
+-	"github.com/go-jose/go-jose/v3/jwt"
++	"github.com/go-jose/go-jose/v4"
++	"github.com/go-jose/go-jose/v4/jwt"
+ 
+ 	"github.com/grafana/grafana/pkg/infra/log"
+ 	"github.com/grafana/grafana/pkg/services/authn"
+@@ -115,7 +115,7 @@
+ 		return false
+ 	}
+ 
+-	parsedToken, err := jwt.ParseSigned(rawToken)
++	parsedToken, err := jwt.ParseSigned(rawToken, []jose.SignatureAlgorithm{jose.RS256, jose.ES256})
+ 	if err != nil {
+ 		return false
+ 	}
+@@ -147,7 +147,7 @@
+ 
+ // verifyRFC9068Token verifies the token against the RFC 9068 specification.
+ func (s *ExtendedJWT) verifyRFC9068Token(ctx context.Context, rawToken string) (*ExtendedJWTClaims, error) {
+-	parsedToken, err := jwt.ParseSigned(rawToken)
++	parsedToken, err := jwt.ParseSigned(rawToken, []jose.SignatureAlgorithm{jose.ES256})
+ 	if err != nil {
+ 		return nil, fmt.Errorf("failed to parse JWT: %w", err)
+ 	}
+@@ -201,9 +201,9 @@
+ 	}
+ 
+ 	err = claims.ValidateWithLeeway(jwt.Expected{
+-		Issuer:   s.cfg.ExtendedJWTExpectIssuer,
+-		Audience: jwt.Audience{s.cfg.ExtendedJWTExpectAudience},
+-		Time:     timeNow(),
++		Issuer:      s.cfg.ExtendedJWTExpectIssuer,
++		AnyAudience: jwt.Audience{s.cfg.ExtendedJWTExpectAudience},
++		Time:        timeNow(),
+ 	}, 0)
+ 
+ 	if err != nil {
+diff --git a/pkg/services/authn/clients/ext_jwt_test.go b/pkg/services/authn/clients/ext_jwt_test.go
+--- a/pkg/services/authn/clients/ext_jwt_test.go
++++ b/pkg/services/authn/clients/ext_jwt_test.go
+@@ -9,8 +9,8 @@
+ 	"testing"
+ 	"time"
+ 
+-	"github.com/go-jose/go-jose/v3"
+-	"github.com/go-jose/go-jose/v3/jwt"
++	"github.com/go-jose/go-jose/v4"
++	"github.com/go-jose/go-jose/v4/jwt"
+ 
+ 	"github.com/stretchr/testify/assert"
+ 	"github.com/stretchr/testify/require"
+@@ -544,7 +544,7 @@
+ 			jose.HeaderType: "at+jwt",
+ 		}})
+ 
+-	result, _ := jwt.Signed(signer).Claims(payload).CompactSerialize()
++	result, _ := jwt.Signed(signer).Claims(payload).Serialize()
+ 	return result
+ }
+ 
+diff --git a/pkg/services/extsvcauth/oauthserver/oasimpl/service.go b/pkg/services/extsvcauth/oauthserver/oasimpl/service.go
+--- a/pkg/services/extsvcauth/oauthserver/oasimpl/service.go
++++ b/pkg/services/extsvcauth/oauthserver/oasimpl/service.go
+@@ -14,7 +14,7 @@
+ 	"strings"
+ 	"time"
+ 
+-	"github.com/go-jose/go-jose/v3"
++	"github.com/go-jose/go-jose/v4"
+ 	"github.com/ory/fosite"
+ 	"github.com/ory/fosite/compose"
+ 	"github.com/ory/fosite/storage"
+diff --git a/pkg/services/extsvcauth/oauthserver/store/database_test.go b/pkg/services/extsvcauth/oauthserver/store/database_test.go
+--- a/pkg/services/extsvcauth/oauthserver/store/database_test.go
++++ b/pkg/services/extsvcauth/oauthserver/store/database_test.go
+@@ -5,7 +5,7 @@
+ 	"errors"
+ 	"testing"
+ 
+-	"github.com/go-jose/go-jose/v3"
++	"github.com/go-jose/go-jose/v4"
+ 	"github.com/stretchr/testify/require"
+ 
+ 	"github.com/grafana/grafana/pkg/infra/db"
+diff --git a/pkg/services/signingkeys/signingkeys.go b/pkg/services/signingkeys/signingkeys.go
+--- a/pkg/services/signingkeys/signingkeys.go
++++ b/pkg/services/signingkeys/signingkeys.go
+@@ -12,7 +12,7 @@
+ 	"crypto"
+ 	"time"
+ 
+-	"github.com/go-jose/go-jose/v3"
++	"github.com/go-jose/go-jose/v4"
+ )
+ 
+ const (
+diff --git a/pkg/services/signingkeys/signingkeysimpl/service.go b/pkg/services/signingkeys/signingkeysimpl/service.go
+--- a/pkg/services/signingkeys/signingkeysimpl/service.go
++++ b/pkg/services/signingkeys/signingkeysimpl/service.go
+@@ -15,7 +15,7 @@
+ 	"strings"
+ 	"time"
+ 
+-	"github.com/go-jose/go-jose/v3"
++	"github.com/go-jose/go-jose/v4"
+ 
+ 	"github.com/grafana/grafana/pkg/api/response"
+ 	"github.com/grafana/grafana/pkg/api/routing"
+diff --git a/pkg/services/signingkeys/signingkeysimpl/service_test.go b/pkg/services/signingkeys/signingkeysimpl/service_test.go
+--- a/pkg/services/signingkeys/signingkeysimpl/service_test.go
++++ b/pkg/services/signingkeys/signingkeysimpl/service_test.go
+@@ -12,7 +12,7 @@
+ 	"testing"
+ 	"time"
+ 
+-	"github.com/go-jose/go-jose/v3"
++	"github.com/go-jose/go-jose/v4"
+ 	"github.com/grafana/grafana/pkg/services/signingkeys"
+ 	"github.com/stretchr/testify/assert"
+ 	"github.com/stretchr/testify/require"
+diff --git a/pkg/services/signingkeys/signingkeystest/fake.go b/pkg/services/signingkeys/signingkeystest/fake.go
+--- a/pkg/services/signingkeys/signingkeystest/fake.go
++++ b/pkg/services/signingkeys/signingkeystest/fake.go
+@@ -4,7 +4,7 @@
+ 	"context"
+ 	"crypto"
+ 
+-	"github.com/go-jose/go-jose/v3"
++	"github.com/go-jose/go-jose/v4"
+ )
+ 
+ type FakeSigningKeysService struct {
+diff --git a/pkg/services/signingkeys/signingkeystore/fake.go b/pkg/services/signingkeys/signingkeystore/fake.go
+--- a/pkg/services/signingkeys/signingkeystore/fake.go
++++ b/pkg/services/signingkeys/signingkeystore/fake.go
+@@ -4,7 +4,7 @@
+ 	"context"
+ 	"crypto"
+ 
+-	"github.com/go-jose/go-jose/v3"
++	"github.com/go-jose/go-jose/v4"
+ 	"github.com/grafana/grafana/pkg/services/signingkeys"
+ )
+ 
+diff --git a/pkg/services/signingkeys/signingkeystore/store.go b/pkg/services/signingkeys/signingkeystore/store.go
+--- a/pkg/services/signingkeys/signingkeystore/store.go
++++ b/pkg/services/signingkeys/signingkeystore/store.go
+@@ -6,7 +6,7 @@
+ 	"errors"
+ 	"time"
+ 
+-	"github.com/go-jose/go-jose/v3"
++	"github.com/go-jose/go-jose/v4"
+ 
+ 	"github.com/grafana/grafana/pkg/infra/db"
+ 	"github.com/grafana/grafana/pkg/infra/localcache"
+diff --git a/pkg/services/store/entity/server/service.go b/pkg/services/store/entity/server/service.go
+--- a/pkg/services/store/entity/server/service.go
++++ b/pkg/services/store/entity/server/service.go
+@@ -5,7 +5,8 @@
+ 	"fmt"
+ 	"strconv"
+ 
+-	"github.com/go-jose/go-jose/v3/jwt"
++	"github.com/go-jose/go-jose/v4"
++	"github.com/go-jose/go-jose/v4/jwt"
+ 	"github.com/grafana/dskit/services"
+ 	"github.com/prometheus/client_golang/prometheus"
+ 	"google.golang.org/grpc/metadata"
+@@ -85,7 +86,7 @@
+ 	if idToken == "" {
+ 		return nil, fmt.Errorf("no id token found in context")
+ 	}
+-	jwtToken, err := jwt.ParseSigned(idToken)
++	jwtToken, err := jwt.ParseSigned(idToken, []jose.SignatureAlgorithm{jose.ES256, jose.RS256})
+ 	if err != nil {
+ 		return nil, fmt.Errorf("invalid id token: %w", err)
+ 	}
+diff --git a/go.mod b/go.mod
+--- a/go.mod
++++ b/go.mod
+@@ -258,7 +258,7 @@
+ 	github.com/Masterminds/semver/v3 v3.1.1 // @grafana/grafana-release-guild
+ 	github.com/alicebob/miniredis/v2 v2.30.1 // @grafana/alerting-squad-backend
+ 	github.com/dave/dst v0.27.2 // @grafana/grafana-as-code
+-	github.com/go-jose/go-jose/v3 v3.0.1 // @grafana/backend-platform
++	github.com/go-jose/go-jose/v4 v4.1.9 // @grafana/backend-platform
+ 	github.com/grafana/dataplane/examples v0.0.1 // @grafana/observability-metrics
+ 	github.com/grafana/dataplane/sdata v0.0.6 // @grafana/observability-metrics
+ 	github.com/grafana/kindsys v0.0.0-20230508162304-452481b63482 //  @grafana/grafana-as-code
+diff --git a/go.sum b/go.sum
+--- a/go.sum
++++ b/go.sum
+@@ -1148,8 +1148,8 @@
+ github.com/go-gl/glfw/v3.3/glfw v0.0.0-20191125211704-12ad95a8df72/go.mod h1:tQ2UAYgL5IevRw8kRxooKSPJfGvJ9fJQFa0TUsXzTg8=
+ github.com/go-gl/glfw/v3.3/glfw v0.0.0-20200222043503-6f7a984d4dc4/go.mod h1:tQ2UAYgL5IevRw8kRxooKSPJfGvJ9fJQFa0TUsXzTg8=
+ github.com/go-ini/ini v1.25.4/go.mod h1:ByCAeIL28uOIIG0E3PJtZPDL8WnHpFKFOtgjp+3Ies8=
+-github.com/go-jose/go-jose/v3 v3.0.1 h1:pWmKFVtt+Jl0vBZTIpz/eAKwsm6LkIxDVVbFHKkchhA=
+-github.com/go-jose/go-jose/v3 v3.0.1/go.mod h1:RNkWWRld676jZEYoV3+XK8L2ZnNSvIsxFMht0mSX+u8=
++github.com/go-jose/go-jose/v4 v4.1.9 h1:pKfeQkig1NmgK4hJrZYXLEYURXfoJB61Larw0uIW4gY=
++github.com/go-jose/go-jose/v4 v4.1.9/go.mod h1:x4oUasVrzR7071A4TnHLGSPpNOm2a21K9Kf04k1rs08=
+ github.com/go-kit/kit v0.8.0/go.mod h1:xBxKIO96dXMWWy0MnWVtmwkA9/13aqxPnvrjFYMA2as=
+ github.com/go-kit/kit v0.9.0/go.mod h1:xBxKIO96dXMWWy0MnWVtmwkA9/13aqxPnvrjFYMA2as=
+ github.com/go-kit/kit v0.10.0/go.mod h1:xUsJbQ/Fp4kEt7AFgCuvyX4a71u8h9jB8tj/ORgOZ7o=

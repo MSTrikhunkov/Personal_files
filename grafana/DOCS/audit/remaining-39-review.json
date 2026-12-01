@@ -1,0 +1,158 @@
+{
+  "DEP-0036": {
+    "status": "intentional",
+    "evidence": "scanTokens closing ~} branch explicitly emits TokenTemplateSeqEnd so parser reports use outside template interpolation; braces-- maintains brace depth. Adjacent comment documents this exact choice. Report line 188 refers to generated table/line directive, not the action. Replacing with TokenCBrace would hide malformed template delimiters."
+  },
+  "DEP-0083": {
+    "status": "false_positive",
+    "evidence": "recordAuthenticationMetrics success arm requires err==nil and ok==true. withAuthentication obtains those from AuthenticateRequest; successful authenticators supply Response/User, while failures return ok=false or err. The same caller already reads resp.Audiences and resp.User on success before deferred metrics. Nullable response exists on failure paths, which do not enter success arm; nil-success custom authenticator violates the authentication contract."
+  },
+  "DEP-0084": {
+    "status": "confirmed_bug_patch_prepared",
+    "evidence": "Update accepts map updates with Table(string), which leaves RefTable nil. A struct condiBean then calls buildConds with nil RefTable; engine.buildConds immediately iterates table.Columns(). Local patch returns ErrTableNotFound before this call; conditions are never silently discarded. Struct updates and Table(struct) retain existing mapped behavior. No regression tests added."
+  },
+  "DEP-0092": {
+    "status": "false_positive",
+    "evidence": "TOML lexTableNameStart rejects ]/EOF/dot before any name token; valid bare/quoted names emit a token before lexTableNameEnd can emit closing delimiter. Thus parser topLevel appends at least one key before addContext for both [table] and [[array table]]. Lexer itemError aborts via parser.next/panic recovery; empty quoted name still appends one empty-string element."
+  },
+  "DEP-0093": {
+    "status": "false_positive",
+    "evidence": "TOML lexTableNameStart rejects ]/EOF/dot before any name token; valid bare/quoted names emit a token before lexTableNameEnd can emit closing delimiter. Thus parser topLevel appends at least one key before addContext for both [table] and [[array table]]. Lexer itemError aborts via parser.next/panic recovery; empty quoted name still appends one empty-string element."
+  },
+  "DEP-0095": {
+    "status": "false_positive",
+    "evidence": "TOML lexKeyStart/lexKeyNameStart reject =, EOF and leading dot; bare/quoted key token precedes itemKeyEnd. topLevel therefore appends at least one component before key[len(key)-1]. Invalid input is terminated via lexer error/parser.next, not accepted as an empty key slice; a quoted empty key is one element."
+  },
+  "DEP-0098": {
+    "status": "false_positive",
+    "evidence": "formatDiffList is private and called only by FormatDiff branches for Struct, Array, Slice and Map (report_compare.go). Its initial switch assigns formatKey for each of exactly those kinds. The analyzer path retaining initial nil requires an impossible caller kind; every formatKey call is dominated by the matching assignment."
+  },
+  "DEP-0102": {
+    "status": "false_positive",
+    "evidence": "Value.Expr starts env=nil only for data/no-conjunct base values; Vertex.Value returns adt.Value, while FieldReference implements Expr/Resolver and does not implement Value. Thus these nil-env branches cannot select FieldReference. The one-conjunct branch loads env=c.Env with expr=c.Expr(); compiler field references are lexical references with matching environment/up-count, preserved by conjuncts. Multi-conjunct branch returns before switch. Nil env from initialization cannot reach the reported FieldReference/ctx.Env branch."
+  },
+  "DEP-0103": {
+    "status": "false_positive",
+    "evidence": "Value.Expr starts env=nil only for data/no-conjunct base values; Vertex.Value returns adt.Value, while FieldReference implements Expr/Resolver and does not implement Value. Thus these nil-env branches cannot select FieldReference. The one-conjunct branch loads env=c.Env with expr=c.Expr(); compiler field references are lexical references with matching environment/up-count, preserved by conjuncts. Multi-conjunct branch returns before switch. Nil env from initialization cannot reach the reported FieldReference/ctx.Env branch."
+  },
+  "DEP-0167": {
+    "status": "false_positive",
+    "evidence": "newContext returns nil only for nil runtime. Supported Instance construction paths newInstance/addInst/getImportFromBuild/getImportFromNode install a runtime with root; addInst explicitly assigns p.index=x. Value() on a constructed Instance therefore receives eval.NewContext/adt.New allocation. A hand-created zero Instance lacks both private root and runtime and is not a built configuration; no input-driven path to nil index identified."
+  },
+  "DEP-0175": {
+    "status": "false_positive",
+    "evidence": "Context.make calls newContext(c.runtime()); runtime() is the direct *runtime.Runtime conversion of the nonnil Context receiver. cuecontext.New allocates runtime.New and converts its pointer. Consequently newContext nil-runtime branch is unreachable for a valid receiver; eval.NewContext returns adt.New allocation. Calling methods on a nil *Context is outside constructor contract."
+  },
+  "DEP-0184": {
+    "status": "confirmed_bug_patch_prepared",
+    "evidence": "Writer.close replaces root with nil; a subsequent empty/delete Batch reaches prepareSegment, where currentSnapshot returns nil and deferred root.Close/root.segment panic. Local patch returns existing segment.ErrClosed when snapshot is nil, matching closed-operation error used in communication/persister/merge. This resolves the reported dereference, not broader concurrent Close/Batch blocking. Upstream master writer.go retains the same unguarded access (https://raw.githubusercontent.com/blugelabs/bluge/master/index/writer.go)."
+  },
+  "DEP-0199": {
+    "status": "false_positive",
+    "evidence": "slice2Bean calls getField(dataStruct,key,table,idx) before GetColumnIdx and continues on error or nil field. getField itself calls identical table.GetColumnIdx(key,idx) and rejects nil before producing a field. Column metadata is unchanged between calls, so later col cannot be nil on the accepted path; unknown/duplicate-unmapped columns are skipped by the earlier check."
+  },
+  "DEP-0219": {
+    "status": "confirmed_bug_patch_prepared",
+    "evidence": "NonBlockingRun can return nil channels and nil error when SecureServingInfo or Handler is nil. Sole in-tree caller Run receives unconditionally both in lifecycle goroutine and final shutdown, causing indefinite blocking (Go nil-channel receive, not memory dereference). Local patch supplies already-closed completion channels when no listener exists; actual Serve channels replace them normally. Upstream v0.32.0 still has nil defaults (https://raw.githubusercontent.com/kubernetes/apiserver/v0.32.0/pkg/server/genericapiserver.go)."
+  },
+  "DEP-0244": {
+    "status": "false_positive",
+    "evidence": "compileExpr/resolveExpr return allocated Bottom on compilation error, otherwise adt.Resolve. Resolve returns allocated ToVertex for value/evaluator/error branches; resolver branch checks resolveState error before returning vertex. resolveState obtains resolved arc, handles errors and normalizes through arc.Indirect. No nil-success compiler/resolver path identified; converting a concrete nonnil vertex to adt.Value does not create a typed-nil interface."
+  },
+  "DEP-0246": {
+    "status": "false_positive",
+    "evidence": "compileExpr/resolveExpr return allocated Bottom on compilation error, otherwise adt.Resolve. Resolve returns allocated ToVertex for value/evaluator/error branches; resolver branch checks resolveState error before returning vertex. resolveState obtains resolved arc, handles errors and normalizes through arc.Indirect. No nil-success compiler/resolver path identified; converting a concrete nonnil vertex to adt.Value does not create a typed-nil interface."
+  },
+  "DEP-0245": {
+    "status": "false_positive",
+    "evidence": "parseJSON panics on parser error and otherwise calls compileExpr with parsed expression; compileExpr returns allocated Bottom on compilation error or resolved vertex. Resolve handles resolver errors before vertex return and wraps other results with ToVertex. No nil result exists on the valid-JSON conversion path."
+  },
+  "DEP-0247": {
+    "status": "confirmed_bug_patch_prepared",
+    "evidence": "Real typed-nil interface path: Context.Encode(cue.Value{}) -> convertRec -> types.CastValue -> Value.Core yields t.V==nil; returning t.V as adt.Value creates nonnil interface containing nil *adt.Vertex, bypassing GoValueToExpr e==nil guard. Local patch detects nil t.V at conversion and returns ctx.AddErrf Bottom, preserving error-value semantics instead of passing a nil vertex into evaluator."
+  },
+  "DEP-0251": {
+    "status": "false_positive",
+    "evidence": "target.Addr().Interface() passes address of an addressable reflected target to encoding/json.Unmarshal. Addr produces a nonnil pointer to target storage even when target value itself is nil. Additionally encoding/json validates invalid/nil targets and returns InvalidUnmarshalError. No unchecked Interface return dereference occurs here."
+  },
+  "DEP-0901": {
+    "status": "intentional",
+    "evidence": "insertSelectPlaceHolder is compile-time true; writeArg intentionally always emits parameter ? plus bound argument for default values. Literal-conversion fallback including MySQL escaping is unreachable legacy code. Keeping parameter binding prevents SQL injection; deleting optional dead fallback is cleanup, not a security fix."
+  },
+  "DEP-1156": {
+    "status": "intentional",
+    "evidence": "canonicalPrepInner strip argument is forwarded recursively but not read. Inclusive canonicalization always retains ordinary attributes and deduplicates equal namespace declarations using seenSoFar; comments is independently consulted to remove comments. Unused strip flag is redundant internal signature state and cannot alter output. No security defect; removal is optional API cleanup."
+  },
+  "DEP-0005": {
+    "status": "intentional",
+    "evidence": "Reviewed actual kustoWorker.js line 12 with an AST, including all assignments nested in conditions because the report has no function/column. XRegExp g.forEach uses for(var a,t=0,n=-1;a=g.exec(e,u,t);): the assigned match array drives the callback d(a,++n,e,u), then t=a.index+(a[0].length||1) advances even for empty matches; null terminates. Wu assigns r=uu[c] before testing token metadata and n=g.exec(...) before consuming n[0] and invoking the token handler. g.exec assigns t=eu&&!!(a||u.sticky&&a!==!1) and branches on that cached sticky-mode boolean. Remaining condition assignments are initialization comma expressions (capture metadata, string normalization/cache creation, numeric conversion) or Babel iterator next/done and iterator-return bookkeeping; their assigned values are subsequently consumed, and the final comparison/test, not an accidental equality replacement, controls the branch. No erroneous assignment condition found."
+  },
+  "DEP-0383": {
+    "status": "intentional",
+    "evidence": "Actual tsWorker.js:19 qc(c) is the byte-array decoder called by pf/base64decode. Nr<128 appends String.fromCharCode(Nr) and advances one byte; the middle branch (Nr&192)===192 decodes a leading multibyte sequence by accumulating continuation bytes; the final fallback also appends the single byte and advances. The duplicated first/fallback bodies deliberately cover ASCII and bytes that are neither ASCII nor multibyte leaders, while preserving the distinct multibyte path. Both progress it, and no branch loses a value."
+  },
+  "DEP-0385": {
+    "status": "intentional",
+    "evidence": "Actual cssWorker.js:39 LESS parser _parseGuardOperator has identical bodies for peekDelim(\">\") and peekDelim(\"<\"): create an Operator node at the current token, consume that token, optionally consume \"=\", return the node. The different current token is retained in the node source range, so these paths represent >/>= versus </<= despite sharing operations. The intervening \"=\" branch optionally consumes \"<\" for the alternate LESS spelling. Also inspected other same-line duplicate rollback branches in _parseLookupValue, _parseDetachedRuleSet and _tryParseMixinDeclaration: failure at different parser checkpoints consistently restores the saved mark and returns null. No missing distinct action found."
+  },
+  "DEP-0403": {
+    "status": "intentional",
+    "evidence": "Resolved the three-argument vr(wt,er,xr) on actual tsWorker.js:232, not the unrelated one-argument printer vr. qr=le.get(wt) is the existing type-reference resolution. Existing primary resolutions are protected by the outer guard. A new primary er and a first resolution with no qr both legitimately invoke Ni(er.resolvedFileName,!1,!1,er.packageId,xr). The distinct middle qr branch compares competing secondary resolutions, reports differing file contents, and sets pn=!1 so the prior entry is retained. pn&&le.set(wt,er) records accepted new resolutions. Shared load action in the first/third branches is intentional."
+  },
+  "DEP-0406": {
+    "status": "intentional",
+    "evidence": "Actual tsWorker.js:251 extract-symbol visitor _n(_e,tt) defaults tt to read usage (1), records declarations/types, visits assignment left sides and writable unary operands with write usage (2), and treats identifiers specially through Pn. Property/element access expressions and the final generic-node fallback both call e.forEachChild(_e,_n). This correctly recurses into receiver/index expressions; the identifier path explicitly excludes property-name/qualified-name right-hand identifiers so member names are not treated as captured variable references. Repeated traversal branches are redundant but preserve correct semantics."
+  },
+  "DEP-1163": {
+    "status": "intentional",
+    "evidence": "Resolved z(Z,U), the node factory on actual tsWorker.js:21. Its memoized f captures operator p and returns function(F){return ua(F,p)}; createPostfixIncrement/Decrement supply f(45)/f(46). Callee ua(p,F) assigns be.operator=F and be.operand=parenthesizeOperandOfPostfixUnary(p), so operand first/operator second is correct despite reused minified names. The analogous m captures the binary operator and calls Ya(F,p,be); Ya(p,F,be) interprets the first argument as left operand, second via Mu(F) as operator token, and third as right operand. Both apparent swaps are required by the adapter contracts, not mismatches."
+  },
+  "DEP-1172": {
+    "status": "intentional",
+    "evidence": "Actual tsWorker.js:227 Si(Ht,Tt,hn,An,Kn) receives builder context Ht (uses Ht.enclosingDeclaration) and type Tt (compares it with xa(En), including mapped this-types). Its fallback i(Tt,Ht) resolves lexically to function i(Ht,Tt), whose first argument is the type (flags, aliasSymbol, value, symbol, constituent types) and second is builder context (flags, approximateLength, encounteredError, tracker, enclosingDeclaration). The call deliberately reverses the local minified names to satisfy type/context parameter roles. The sibling Fa uses the same i(Tt,Ht) pattern and restores the context flags afterward."
+  },
+  "DEP-1177": {
+    "status": "intentional",
+    "evidence": "Actual tsWorker.js:232 ae(J,G,re) wraps compiler-host filesystem operations. Both Be and J.readFile compute Ge=G(me), a canonical cache key, then call Ue(Ge,me) on a miss. Ue=function(me,Ge){var yt=Ee.call(J,Ge);return Q.set(me,yt!==void 0?yt:!1),yt} expects cache key first and original filesystem name second. Thus canonical key is used for Q and original name for the saved host readFile Ee, preserving case-sensitive/path behavior. Reversing these arguments would be the bug; their local-name mismatch is harmless."
+  },
+  "DEP-1179": {
+    "status": "intentional",
+    "evidence": "Actual tsWorker.js:246 convertToTypeOnlyExport code fix has getCodeActions:function(O) invoking ChangeTracker.with(O,function(S){return ae(S,P(O.span,O.sourceFile),O)}), and getAllCodeActions:function(O) invoking ae(S,de,O) inside codeFixAll callback (S,se). Lexical callee ae(O,x,S) expects change tracker first (O.insertModifierBefore/replaceNode/insertNodeAfter), export-specifier node second, and fix context third (S.sourceFile, passed to ve). Caller S is the tracker and caller O the context. Both calls supply the required roles; identically reused minified parameter names do not imply reversed arguments."
+  },
+  "DEP-1146": {
+    "status": "false_positive",
+    "evidence": "Reviewed actual Grafana 10.2.6 asset public/lib/monaco/min/vs/language/kusto/kustoMode.js:6. All matching self-call candidates on this minified line are the self-replacing typeof helpers $(t), te(t), ne(t), oe(t), ae(t), ue(t). Each assigns its own function binding to one of two new functions BEFORE invoking that binding with the original parameter (comma operator evaluation order). The new native branch returns typeof argument; the compatibility branch reads argument, argument.constructor and compares argument with Symbol.prototype before returning its type. This is dispatch to a newly assigned implementation, not recursion; the reported parameter affects the returned classification and is not unused. No production change required."
+  },
+  "DEP-1147": {
+    "status": "false_positive",
+    "evidence": "Reviewed actual Grafana 10.2.6 asset public/lib/monaco/min/vs/language/kusto/monaco.contribution.js:6. All matching self-call candidates on this minified line are the self-replacing typeof helpers g(n), f(n), m(n). Each assigns its own function binding to one of two new functions BEFORE invoking that binding with the original parameter (comma operator evaluation order). The new native branch returns typeof argument; the compatibility branch reads argument, argument.constructor and compares argument with Symbol.prototype before returning its type. This is dispatch to a newly assigned implementation, not recursion; the reported parameter affects the returned classification and is not unused. No production change required."
+  },
+  "DEP-1148": {
+    "status": "false_positive",
+    "evidence": "Reviewed actual Grafana 10.2.6 asset public/lib/monaco/min/vs/language/kusto/main-f9e3c86a.js:6. All matching self-call candidates on this minified line are the self-replacing typeof helpers T(n). Each assigns its own function binding to one of two new functions BEFORE invoking that binding with the original parameter (comma operator evaluation order). The new native branch returns typeof argument; the compatibility branch reads argument, argument.constructor and compares argument with Symbol.prototype before returning its type. This is dispatch to a newly assigned implementation, not recursion; the reported parameter affects the returned classification and is not unused. No production change required."
+  },
+  "DEP-1149": {
+    "status": "false_positive",
+    "evidence": "Reviewed actual Grafana 10.2.6 asset public/lib/monaco/min/vs/language/kusto/kustoMode.js:9. All matching self-call candidates on this minified line are the self-replacing typeof helpers G(t). Each assigns its own function binding to one of two new functions BEFORE invoking that binding with the original parameter (comma operator evaluation order). The new native branch returns typeof argument; the compatibility branch reads argument, argument.constructor and compares argument with Symbol.prototype before returning its type. This is dispatch to a newly assigned implementation, not recursion; the reported parameter affects the returned classification and is not unused. No production change required."
+  },
+  "DEP-1150": {
+    "status": "false_positive",
+    "evidence": "Reviewed actual Grafana 10.2.6 asset public/lib/monaco/min/vs/language/kusto/kustoMode.js:13. All matching self-call candidates on this minified line are the self-replacing typeof helpers H(t). Each assigns its own function binding to one of two new functions BEFORE invoking that binding with the original parameter (comma operator evaluation order). The new native branch returns typeof argument; the compatibility branch reads argument, argument.constructor and compares argument with Symbol.prototype before returning its type. This is dispatch to a newly assigned implementation, not recursion; the reported parameter affects the returned classification and is not unused. No production change required."
+  },
+  "DEP-1151": {
+    "status": "false_positive",
+    "evidence": "Reviewed actual Grafana 10.2.6 asset public/lib/monaco/min/vs/language/kusto/kustoWorker.js:16. All matching self-call candidates on this minified line are the self-replacing typeof helpers Q(e). Each assigns its own function binding to one of two new functions BEFORE invoking that binding with the original parameter (comma operator evaluation order). The new native branch returns typeof argument; the compatibility branch reads argument, argument.constructor and compares argument with Symbol.prototype before returning its type. This is dispatch to a newly assigned implementation, not recursion; the reported parameter affects the returned classification and is not unused. No production change required."
+  },
+  "DEP-1155": {
+    "status": "false_positive",
+    "evidence": "Reviewed actual Grafana 10.2.6 asset public/lib/monaco/min/vs/language/kusto/kustoWorker.js:39. All matching self-call candidates on this minified line are the self-replacing typeof helpers Z(e). Each assigns its own function binding to one of two new functions BEFORE invoking that binding with the original parameter (comma operator evaluation order). The new native branch returns typeof argument; the compatibility branch reads argument, argument.constructor and compares argument with Symbol.prototype before returning its type. This is dispatch to a newly assigned implementation, not recursion; the reported parameter affects the returned classification and is not unused. No production change required."
+  },
+  "DEP-1157": {
+    "status": "reviewed_intentional",
+    "evidence": "Reviewed actual public/lib/monaco/min/vs/language/typescript/tsWorker.js:247, convertToOptionalChainExpression closure. The local helper oe(k,N,Z) uses k only in oe(k,N.expression,Z); every type predicate, constructed call/property/element chain and terminal return depends on N (AST node) and Z (occurrences), not k. Its sole nonrecursive call is oe(N,u,R) in q(k,N,Z,U,C), whose N is the TypeChecker supplied by getEditsForAction. The report correctly identifies unused TypeChecker plumbing, but there is no missing type-dependent operation: this helper structurally rebuilds an already validated expression; applicability/type validation happens in h()/w() before changes are generated. Retain bundled upstream helper signature as harmless vendor baggage; reviewed as intentional acceptance, not a false-positive claim or demonstrated functional fix. No patch or tests."
+  },
+  "DEP-1158": {
+    "status": "reviewed_intentional",
+    "evidence": "Reviewed actual public/lib/monaco/min/vs/language/typescript/tsWorker.js:251, Extract type closure. The local O(w,X) helper calls O(w,A) for each intersection constituent and O(w,X.type) for a parenthesized type; w has no other reads. Decisions depend on X, constituent members, and duplicate names; a type literal returns X.members. Its sole external call is O(ee,ie) in ve(), where ee=w.program.getTypeChecker() is also independently used by S(ee,ie,oe,b) to collect referenced type parameters. The report is accurate about a redundant TypeChecker parameter, but collection of syntactic interface members needs no checker. Retain bundled upstream helper signature as harmless vendor baggage; intentional acceptance, not false_positive and not a behavioral defect. No patch or tests."
+  }
+}
